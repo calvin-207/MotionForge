@@ -34,7 +34,7 @@ export const scenes = [
     chapter: "第一关 · 认识角",
     progress: "第 1 关 / 3",
     progressPercent: 33,
-    focus: { x: 380, y: 735 },
+    focus: { x: 500, y: 735 },
     zoom: 1.55,
     presenter: { x: 76, y: 685 },
     cardMode: "angle",
