@@ -62,11 +62,14 @@ export function makeTimeline(pack,dir) {
 function stamp(t) { const ms=Math.round(t*1000);return [Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,"0")).join(":")+","+String(ms%1000).padStart(3,"0"); }
 export function subtitles(t) {return t.scenes.map((s,i)=>[i+1,stamp(s.start)+" --> "+stamp(s.audio?s.start+s.audioDuration:s.end),s.narration].join("\n")).join("\n\n")+"\n";}
 export function approvalFingerprint(dir,p,t) {
-  return hash(JSON.stringify({pack:p,timing:t.timing,images:t.scenes.map(s=>s.asset?hash(readFileSync(join(dir,s.asset))):null),audio:t.scenes.map(s=>s.audio?[hash(readFileSync(join(dir,s.audio))),hash(readFileSync(join(dir,"audio",s.id+".json")))]:null)}));
+  return hash(JSON.stringify({pack:p,timing:t.timing,cover:imageFor(dir,"cover")?hash(readFileSync(join(dir,imageFor(dir,"cover")))):null,images:t.scenes.map(s=>s.asset?hash(readFileSync(join(dir,s.asset))):null),audio:t.scenes.map(s=>s.audio?[hash(readFileSync(join(dir,s.audio))),hash(readFileSync(join(dir,"audio",s.id+".json")))]:null)}));
 }
 export function assertReady(dir,p,t,{approved=true}={}) {
   const missing=t.scenes.filter(s=>!s.asset).map(s=>s.id);
   if(missing.length)throw Error("缺少正式美术: "+missing.join(", "));
+  const cover=imageFor(dir,"cover");if(!cover)throw Error("缺少正式封面 assets/cover.webp");
+  const coverStream=probeMedia(join(dir,cover)).streams.find(x=>x.codec_type==="video");
+  if(!coverStream||coverStream.width<1280||coverStream.height<720)throw Error("封面尺寸不足 1280×720");
   if(t.timing!=="elevenlabs-character-alignment")throw Error("缺少完整且与脚本一致的配音及字符时间戳");
   for(const s of t.scenes) {
     const image=probeMedia(join(dir,s.asset)).streams.find(x=>x.codec_type==="video");
@@ -86,7 +89,7 @@ export function writeDocuments(dir,p,t) {
   writeFileSync(join(dir,"定稿.md"),"# "+p.title+"\n\n> 由 topic-pack.json 生成；未审核时为待审稿。\n\n"+t.scenes.map(s=>"## "+s.id+"｜"+s.start.toFixed(2)+"–"+s.end.toFixed(2)+"s\n\n"+s.narration+"\n\n画面："+s.visual).join("\n\n")+"\n");
   writeFileSync(join(dir,"旁白稿.txt"),p.scenes.map(s=>s.narration).join("\n")+"\n");
   writeFileSync(join(dir,"字幕.srt"),subtitles(t));
-  writeJson(join(dir,"素材清单.json"),{style:p.asset_direction,cover:p.cover,scenes:t.scenes.map(s=>({id:s.id,asset:s.asset,expected:"assets/"+s.id+".webp",prompt:s.asset_prompt,visual:s.visual,negative:p.asset_direction.negative_prompt}))});
+  writeJson(join(dir,"素材清单.json"),{style:p.asset_direction,cover:{...p.cover,expected:"assets/cover.webp",asset:imageFor(dir,"cover")},scenes:t.scenes.map(s=>({id:s.id,asset:s.asset,expected:"assets/"+s.id+".webp",prompt:s.asset_prompt,visual:s.visual,negative:p.asset_direction.negative_prompt}))});
   writeFileSync(join(dir,"发布.md"),"# 发布资料\n\n"+p.publishing.title_options.map(x=>"- "+x).join("\n")+"\n\n"+p.publishing.description+"\n\n"+p.publishing.hashtags.map(x=>"#"+x).join(" ")+"\n\n"+p.publishing.cta+"\n");
   writeJson(join(dir,"旁白对齐.json"),{timing:t.timing,scenes:t.scenes.map(s=>({id:s.id,start:s.start,end:s.end,alignment:s.audio?voiceFor(dir,s).alignment:null}))});
 }

@@ -1,16 +1,17 @@
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from "node:fs";
 import { resolve, join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { readJson, writeJson, validatePack, safeId, initProject, makeTimeline, writeDocuments, assertReady, approvalFingerprint, probeMedia } from "../engine/production.mjs";
+import { readJson, writeJson, validatePack, safeId, initProject, makeTimeline, writeDocuments, assertReady, approvalFingerprint, probeMedia, imageFor, hash } from "../engine/production.mjs";
 import { composition, reviewPage } from "../engine/composition.mjs";
 import { synthesize } from "../engine/elevenlabs.mjs";
+import { generateArt } from "../engine/art.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const work=resolve(process.env.MOTIONFORGE_WORKSPACE||join(root,".motionforge"));
 const [cmd,id,...args]=process.argv.slice(2);
 const index=()=>readJson(join(root,"content-library/index.json"));
-const help=()=>console.log("MotionForge: topics | init <id> | import <topic-pack.json> | build <id> | voice <id> | approve <id> | lint <id> | check <id> | preview <id> | render <id> [--final] | verify <id> [--final]");
+const help=()=>console.log("MotionForge: topics | init <id> | import <topic-pack.json> | build <id> | art <id> --paid [--scene <scene-id>] [--regenerate] | voice <id> --paid | approve <id> | lint <id> | check <id> | preview <id> | render <id> [--final] | verify <id> [--final] | export <id>");
 function build(dir,p) {
   const t=makeTimeline(p,dir);writeDocuments(dir,p,t);
   writeFileSync(join(dir,"index.html"),composition(t));
@@ -39,7 +40,13 @@ async function main(){
   }
   const p=validatePack(readJson(join(dir,"topic-pack.json")));
   if(p.id!==id)throw Error("项目 ID 与目录不一致");
-  if(cmd==="voice"){await synthesize(dir,p,{apiKey:process.env.ELEVENLABS_API_KEY,voiceId:process.env.ELEVENLABS_VOICE_ID,modelId:process.env.ELEVENLABS_MODEL_ID||"eleven_multilingual_v2"});build(dir,p);return;}
+  if(cmd==="art"){
+    if(!args.includes("--paid"))throw Error("此命令可能产生图片费用，请明确添加 --paid");
+    const i=args.indexOf("--scene");if(i>=0&&!args[i+1])throw Error("--scene 需要镜头 ID");
+    const result=await generateArt(dir,p,{apiKey:process.env.OPENAI_API_KEY,model:process.env.OPENAI_IMAGE_MODEL||"gpt-image-2",quality:process.env.OPENAI_IMAGE_QUALITY||"high",size:process.env.OPENAI_IMAGE_SIZE||"1536x1024",coverSize:process.env.OPENAI_COVER_SIZE||"1536x864",regenerate:args.includes("--regenerate"),only:i>=0?args[i+1]:null});
+    console.log(JSON.stringify(result,null,2));build(dir,p);return;
+  }
+  if(cmd==="voice"){if(!args.includes("--paid"))throw Error("此命令可能产生语音费用，请明确添加 --paid");await synthesize(dir,p,{apiKey:process.env.ELEVENLABS_API_KEY,voiceId:process.env.ELEVENLABS_VOICE_ID,modelId:process.env.ELEVENLABS_MODEL_ID||"eleven_multilingual_v2"});build(dir,p);return;}
   if(cmd==="build"){build(dir,p);return;}
   const t=build(dir,p);
   if(cmd==="approve"){
@@ -47,17 +54,33 @@ async function main(){
     assertReady(dir,p,t,{approved:false});writeJson(join(dir,"review.json"),{fingerprint:approvalFingerprint(dir,p,t),approvedAt:new Date().toISOString(),reviewer:"local-operator",scope:"操作者确认事实、版权、画面和音频"});console.log("已记录操作者审核确认");return;
   }
   if(["lint","check","preview"].includes(cmd)){hf(dir,[cmd]);return;}
-  const final=args.includes("--final"),out=join(dir,final?"final.mp4":"draft.mp4");
-  if(cmd==="render"){
+  const final=args.includes("--final")||cmd==="export",out=join(dir,final?"final.mp4":"draft.mp4");
+  const receipt=out+".json";
+  const fingerprint=()=>approvalFingerprint(dir,p,t);
+  function verify(){
     if(final)assertReady(dir,p,t);
-    hf(dir,["render","--quality",final?"standard":"draft","--workers","1","--output",out]);console.log(out);return;
-  }
-  if(cmd==="verify"){
-    if(final)assertReady(dir,p,t);
+    if(!existsSync(receipt))throw Error("缺少渲染记录，请重新渲染");
+    const r=readJson(receipt);if(r.fingerprint!==fingerprint()||r.videoHash!==hash(readFileSync(out)))throw Error("成片或生产资料已变化，请重新渲染");
     const m=probeMedia(out),v=m.streams.find(s=>s.codec_type==="video"),a=m.streams.find(s=>s.codec_type==="audio"),duration=Number(m.format.duration);
     const [n,d]=(v?.r_frame_rate||"0/1").split("/").map(Number);
     if(!v||v.width<1280||v.height<720||!Number.isFinite(n/d)||n/d<24||!Number.isFinite(duration)||Math.abs(duration-t.duration)>1.5||(t.timing!=="planned-draft"&&!a))throw Error("成片时长、分辨率、帧率或音轨未通过验收");
-    console.log(JSON.stringify({file:out,duration,width:v.width,height:v.height,fps:n/d,audio:!!a},null,2));return;
+    return {file:out,duration,width:v.width,height:v.height,fps:n/d,audio:!!a};
+  }
+  if(cmd==="render"){
+    if(final)assertReady(dir,p,t);
+    hf(dir,["render","--quality",final?"standard":"draft","--workers","1","--output",out]);
+    writeJson(receipt,{fingerprint:fingerprint(),videoHash:hash(readFileSync(out)),quality:final?"standard":"draft"});console.log(out);return;
+  }
+  if(cmd==="verify"){console.log(JSON.stringify(verify(),null,2));return;}
+  if(cmd==="export"){
+    const metadata=verify(),target=join(dir,"delivery-"+fingerprint().slice(0,12));
+    if(existsSync(target))throw Error("交付目录已存在，请检查现有文件: "+target);
+    mkdirSync(target,{recursive:true});
+    const cover=imageFor(dir,"cover");
+    for(const f of ["final.mp4","final.mp4.json","topic-pack.json","资料.md","定稿.md","字幕.srt","旁白对齐.json","发布.md","timeline.json","素材清单.json","review.json"])copyFileSync(join(dir,f),join(target,f));
+    copyFileSync(join(dir,cover),join(target,"cover."+cover.split(".").at(-1)));
+    writeJson(join(target,"验收.json"),metadata);
+    console.log(target);return;
   }
   throw Error("未知命令 "+cmd);
 }

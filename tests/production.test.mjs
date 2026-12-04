@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { validatePack, initProject, makeTimeline, writeDocuments, voiceFor, alignmentValid, assertReady, approvalFingerprint, readJson, safeId } from "../engine/production.mjs";
 import { composition, reviewPage } from "../engine/composition.mjs";
 import { synthesize } from "../engine/elevenlabs.mjs";
+import { generateArt } from "../engine/art.mjs";
 const library=resolve("content-library");
 const index=readJson(join(library,"index.json"));
 const sample=()=>structuredClone(readJson(join(library,index.topics[0].path)));
@@ -49,4 +50,15 @@ test("CLI 从主题库创建并重建项目，不覆盖用户素材；正式渲�
  assert.notEqual(cli("init",id).status,0);
  r=cli("render",id,"--final");assert.notEqual(r.status,0);assert.match(r.stderr,/缺少正式美术/);
  r=cli("approve",id);assert.notEqual(r.status,0);assert.match(r.stderr,/明确确认/);
+});
+
+test("图片生成接口、第一镜参考图、封面与防重复付费（模拟 API）",async t=>{
+ const root=temp(t),p=sample(),dir=join(root,p.id);initProject(dir,p);const calls=[];
+ const fake=async (url,options)=>{calls.push({url,body:options.body});return {ok:true,json:async()=>({data:[{b64_json:Buffer.from("RIFFxxxxWEBPmock").toString("base64")}]})};};
+ const opts={apiKey:"mock",fetcher:fake,probe:()=>({streams:[{codec_type:"video",width:1536,height:1024}]})};
+ const a=await generateArt(dir,p,opts);assert.equal(a.length,p.scenes.length+1);assert.equal(calls.length,p.scenes.length+1);
+ assert.match(calls[0].url,/generations$/);assert.match(calls[1].url,/edits$/);assert.ok(calls[1].body.get("image[]"));
+ assert.ok(existsSync(join(dir,"assets","cover.webp")));
+ await generateArt(dir,p,opts);assert.equal(calls.length,p.scenes.length+1);
+ await generateArt(dir,p,{...opts,only:"s02",regenerate:true});assert.equal(calls.length,p.scenes.length+2);
 });

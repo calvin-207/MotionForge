@@ -29,14 +29,16 @@ npm run mf -- verify 2026-ai-agent
 
 每集自动派生资料.md、疑问.md、改稿.html、定稿.md、旁白稿.txt、旁白对齐.json、字幕.srt、素材清单.json、发布.md、timeline.json、index.html。topic-pack.json 是唯一可编辑事实来源。改稿 HTML 可以下载更新后的 JSON；覆盖后运行 build。其他文档由程序重新生成，不存放人工唯一副本。
 
-用素材清单中的逐镜头提示词生成美术，保存为 assets/s01.webp、assets/s02.webp 等（支持 PNG/JPEG）。每张至少 1280×720；建议 1920×1080，主体放在中心，适配 1120×730 画框。若没有美术，预览显示明确标注的分镜占位图，不假装已经生成 AI 素材。封面提示词已输出；封面仍需独立生成并人工检查。
+用素材清单中的逐镜头提示词生成美术，保存为 assets/s01.webp、assets/s02.webp 等（支持 PNG/JPEG）。每张至少 1280×720；建议 1920×1080，主体放在中心，适配 1120×730 画框。若没有美术，预览显示明确标注的分镜占位图，不假装已经生成 AI 素材。封面保存为 assets/cover.webp（或 PNG/JPEG），需独立生成并人工检查。
+
+可选 OpenAI Image API 自动美术：配置 OPENAI_API_KEY 后，使用 `npm run mf -- art 2026-ai-agent --paid`。将依次生成各镜头和封面；第一张作为之后镜头的参考图，结合统一提示词保持风格一致，仍须人工筛选。默认保留既有素材、不重复付费；仅需重做某张时使用 `npm run mf -- art 2026-ai-agent --paid --scene s03 --regenerate`。`--regenerate` 可能覆盖现有美术，请先备份。模型、质量、尺寸可以在 .env 中配置；替换模型时需确认支持对应尺寸。使用第三方生成工具也可手工放入素材目录。
 
 ## 配音与对齐
 
 复制 .env.example 为 .env，填入自己的 ElevenLabs API key 和具有使用权的 voice ID；请勿提交密钥。执行：
 
 ```bash
-npm run mf -- voice 2026-ai-agent
+npm run mf -- voice 2026-ai-agent --paid
 ```
 
 该命令会按镜头调用 ElevenLabs 带时间戳 TTS API，可能产生账户费用。成功的音频和字符时间戳保存在 audio/。缓存以文本、声音配置与音频文件哈希为依据；脚本变化时不使用旧旁白。实际音频时长通过 ffprobe 检测，重新计算 30 FPS 时间轴。失败停止，不自动重试付费请求。所有镜头完成之前仍显示无正式配音的计划草稿。当前字幕为逐镜头句级字幕，字符级对齐保留供更细粒度动画使用，并非独立强制对齐服务。未配置密钥时不得把空白音频标记成正式配音。
@@ -54,10 +56,11 @@ npm run mf -- preview 2026-ai-agent
 npm run mf -- approve 2026-ai-agent --reviewed
 npm run mf -- render 2026-ai-agent --final
 npm run mf -- verify 2026-ai-agent --final
+npm run mf -- export 2026-ai-agent
 ```
 
-未通过素材/配音/审核指纹检查，不能启动正式渲染；内容或素材发生变化，需要重新审核。自动验收检查媒体规格而非事实、版权或审美。draft.mp4 是草稿，final.mp4 是审核后渲染文件；最终仍应播放检查再发布。
+未通过镜头/封面/配音/审核指纹检查，不能启动正式渲染；内容或素材发生变化，需要重新审核。自动验收检查媒体规格而非事实、版权或审美。draft.mp4 是草稿，final.mp4 是审核后渲染文件；最终仍应播放检查再发布。export 仅在成片与当前资料哈希匹配、媒体规格通过后复制发布包到 delivery-<fingerprint>/，包含 MP4、封面、字幕、发布文案和审核记录；不自动上传平台。
 
 ## 当前边界
 
-本版本提供通用的图文动效编排、逐镜头美术导入、ElevenLabs 适配、工作台、审核与渲染 CLI。不能把草稿模板当成专业导演定制动画。未接入用户的实际 ElevenLabs 凭据、AI 生图服务、WorkBuddy 的运行时连接或外部发布账号；自动化测试使用模拟接口，不会产生付费 API 调用。WorkBuddy 可按 skills/motionforge-producer/SKILL.md 使用本地命令，但需在实际 Agent 环境手工安装并验证。
+本版本提供通用的图文动效编排、逐镜头美术导入、ElevenLabs 适配、工作台、审核与渲染 CLI。不能把草稿模板当成专业导演定制动画。未接入用户的实际 ElevenLabs 凭据、OpenAI Image API 的实际账户凭据、WorkBuddy 的运行时连接或外部发布账号；自动化测试使用模拟接口，不会产生付费 API 调用。WorkBuddy 可按 skills/motionforge-producer/SKILL.md 使用本地命令，但需在实际 Agent 环境手工安装并验证。
