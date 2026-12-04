@@ -14,9 +14,12 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) 
 
 test("内容选题库索引中的每个主题包都存在", () => {
   const index = JSON.parse(readFileSync(join(root, "index.json"), "utf8"));
-  assert.equal(index.total_topics, 12);
+  assert.ok(index.total_topics > 0);
+  assert.equal(new Set(index.topics.map(t=>t.id)).size,index.total_topics);
+  assert.equal(new Set(index.topics.map(t=>t.path)).size,index.total_topics);
   assert.equal(index.topics.length, index.total_topics);
   for (const item of index.topics) {
+    assert.match(item.path,/^topics\/[a-z0-9-]+\/[a-z0-9-]+\/topic-pack\.json$/);
     const path = join(root, item.path);
     const pack = JSON.parse(readFileSync(path, "utf8"));
     assert.equal(pack.id, item.id);
@@ -26,7 +29,7 @@ test("内容选题库索引中的每个主题包都存在", () => {
 
 test("每个主题包都包含完整、连续的60秒分镜与来源", () => {
   const files = walk(topicsRoot);
-  assert.equal(files.length, 12);
+  assert.equal(files.length, JSON.parse(readFileSync(join(root,"index.json"),"utf8")).total_topics);
   for (const file of files) {
     const pack = JSON.parse(readFileSync(file, "utf8"));
     assert.ok(pack.hook);
@@ -51,5 +54,5 @@ test("每个主题包都包含完整、连续的60秒分镜与来源", () => {
 test("主题包独立校验脚本通过", () => {
   const result = spawnSync(process.execPath, ["scripts/validate-topic-packs.mjs"], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /12 个主题包/);
+  assert.ok(result.stdout.includes(JSON.parse(readFileSync(join(root,"index.json"),"utf8")).total_topics+" 个主题包"));
 });

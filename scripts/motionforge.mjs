@@ -1,8 +1,8 @@
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, renameSync, rmSync } from "node:fs";
 import { resolve, join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { readJson, writeJson, validatePack, safeId, initProject, makeTimeline, writeDocuments, assertReady, approvalFingerprint, probeMedia, imageFor, hash } from "../engine/production.mjs";
+import { readJson, writeJson, validatePack, safeId, initProject, makeTimeline, writeDocuments, assertReady, approvalFingerprint, probeMedia, imageFor, hash, combineNarration } from "../engine/production.mjs";
 import { composition, reviewPage } from "../engine/composition.mjs";
 import { synthesize } from "../engine/elevenlabs.mjs";
 import { generateArt } from "../engine/art.mjs";
@@ -46,7 +46,7 @@ async function main(){
     const result=await generateArt(dir,p,{apiKey:process.env.OPENAI_API_KEY,model:process.env.OPENAI_IMAGE_MODEL||"gpt-image-2",quality:process.env.OPENAI_IMAGE_QUALITY||"high",size:process.env.OPENAI_IMAGE_SIZE||"1536x1024",coverSize:process.env.OPENAI_COVER_SIZE||"1536x864",regenerate:args.includes("--regenerate"),only:i>=0?args[i+1]:null});
     console.log(JSON.stringify(result,null,2));build(dir,p);return;
   }
-  if(cmd==="voice"){if(!args.includes("--paid"))throw Error("此命令可能产生语音费用，请明确添加 --paid");await synthesize(dir,p,{apiKey:process.env.ELEVENLABS_API_KEY,voiceId:process.env.ELEVENLABS_VOICE_ID,modelId:process.env.ELEVENLABS_MODEL_ID||"eleven_multilingual_v2"});build(dir,p);return;}
+  if(cmd==="voice"){if(!args.includes("--paid"))throw Error("此命令可能产生语音费用，请明确添加 --paid");await synthesize(dir,p,{apiKey:process.env.ELEVENLABS_API_KEY,voiceId:process.env.ELEVENLABS_VOICE_ID,modelId:process.env.ELEVENLABS_MODEL_ID||"eleven_multilingual_v2"});combineNarration(dir,build(dir,p));return;}
   if(cmd==="build"){build(dir,p);return;}
   const t=build(dir,p);
   if(cmd==="approve"){
@@ -73,13 +73,18 @@ async function main(){
   }
   if(cmd==="verify"){console.log(JSON.stringify(verify(),null,2));return;}
   if(cmd==="export"){
-    const metadata=verify(),target=join(dir,"delivery-"+fingerprint().slice(0,12));
-    if(existsSync(target))throw Error("交付目录已存在，请检查现有文件: "+target);
-    mkdirSync(target,{recursive:true});
-    const cover=imageFor(dir,"cover");
-    for(const f of ["final.mp4","final.mp4.json","topic-pack.json","资料.md","定稿.md","字幕.srt","旁白对齐.json","发布.md","timeline.json","素材清单.json","review.json"])copyFileSync(join(dir,f),join(target,f));
-    copyFileSync(join(dir,cover),join(target,"cover."+cover.split(".").at(-1)));
-    writeJson(join(target,"验收.json"),metadata);
+    const metadata=verify(),target=join(dir,"delivery-"+fingerprint().slice(0,12)),tmp=target+".tmp";
+    if(existsSync(target)||existsSync(tmp))throw Error("交付目录已存在，请检查现有文件: "+target);
+    combineNarration(dir,t);
+    mkdirSync(tmp,{recursive:true});
+    try{
+      const cover=imageFor(dir,"cover");
+      const outputFiles=["final.mp4","final.mp4.json","topic-pack.json","资料.md","疑问.md","改稿.html","定稿.md","旁白稿.txt","旁白.mp3","旁白合成.json","字幕.srt","旁白对齐.json","发布.md","timeline.json","素材清单.json","review.json","index.html",cover];
+      for(const s of t.scenes)outputFiles.push(s.asset,s.audio,"audio/"+s.id+".json");
+      for(const f of new Set(outputFiles)){const dst=join(tmp,f);mkdirSync(dirname(dst),{recursive:true});copyFileSync(join(dir,f),dst);}
+      copyFileSync(join(dir,cover),join(tmp,"cover."+cover.split(".").at(-1)));
+      writeJson(join(tmp,"验收.json"),metadata);renameSync(tmp,target);
+    }catch(err){rmSync(tmp,{recursive:true,force:true});throw err;}
     console.log(target);return;
   }
   throw Error("未知命令 "+cmd);

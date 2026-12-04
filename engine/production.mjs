@@ -43,7 +43,7 @@ export function voiceFor(dir,scene) {
   const path=join(dir,"audio",scene.id+".json"), audio=join(dir,"audio",scene.id+".mp3");
   if(!existsSync(path)||!existsSync(audio))return null;
   const m=readJson(path);
-  if(m.textHash!==hash(scene.narration)||m.audioHash!==hash(readFileSync(audio))||!Number.isFinite(m.duration)||m.duration<=0||!alignmentValid(m.alignment,scene.narration)||m.alignment.character_end_times_seconds.at(-1)>m.duration+0.15)return null;
+  if(m.textHash!==hash(scene.narration)||m.audioHash!==hash(readFileSync(audio))||!Number.isFinite(m.duration)||m.duration<=0||!alignmentValid(m.alignment,scene.narration)||m.alignment.character_end_times_seconds.some(end=>end>m.duration+0.15))return null;
   return m;
 }
 export function makeTimeline(pack,dir) {
@@ -62,7 +62,7 @@ export function makeTimeline(pack,dir) {
 function stamp(t) { const ms=Math.round(t*1000);return [Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,"0")).join(":")+","+String(ms%1000).padStart(3,"0"); }
 export function subtitles(t) {return t.scenes.map((s,i)=>[i+1,stamp(s.start)+" --> "+stamp(s.audio?s.start+s.audioDuration:s.end),s.narration].join("\n")).join("\n\n")+"\n";}
 export function approvalFingerprint(dir,p,t) {
-  return hash(JSON.stringify({pack:p,timing:t.timing,cover:imageFor(dir,"cover")?hash(readFileSync(join(dir,imageFor(dir,"cover")))):null,images:t.scenes.map(s=>s.asset?hash(readFileSync(join(dir,s.asset))):null),audio:t.scenes.map(s=>s.audio?[hash(readFileSync(join(dir,s.audio))),hash(readFileSync(join(dir,"audio",s.id+".json")))]:null)}));
+  return hash(JSON.stringify({pack:p,timing:t.timing,composition:existsSync(join(dir,"index.html"))?hash(readFileSync(join(dir,"index.html"))):null,cover:imageFor(dir,"cover")?hash(readFileSync(join(dir,imageFor(dir,"cover")))):null,images:t.scenes.map(s=>s.asset?hash(readFileSync(join(dir,s.asset))):null),audio:t.scenes.map(s=>s.audio?[hash(readFileSync(join(dir,s.audio))),hash(readFileSync(join(dir,"audio",s.id+".json")))]:null)}));
 }
 export function assertReady(dir,p,t,{approved=true}={}) {
   const missing=t.scenes.filter(s=>!s.asset).map(s=>s.id);
@@ -98,4 +98,22 @@ export function initProject(dir,p) {
   if(existsSync(dir))throw Error("项目目录已存在；使用 build，避免覆盖用户素材");
   mkdirSync(join(dir,"assets"),{recursive:true});mkdirSync(join(dir,"audio"),{recursive:true});
   writeJson(join(dir,"topic-pack.json"),p);
+}
+
+export function combineNarration(dir,t){
+  if(t.timing!=="elevenlabs-character-alignment"||t.scenes.some(s=>!s.audio))throw Error("缺少完整配音");
+  const out=join(dir,"旁白.mp3"),receipt=join(dir,"旁白合成.json");
+  const fingerprint=hash(JSON.stringify(t.scenes.map(s=>({hash:hash(readFileSync(join(dir,s.audio))),start:s.start,end:s.end}))));
+  if(existsSync(out)&&existsSync(receipt)){
+    const r=readJson(receipt);if(r.fingerprint===fingerprint&&r.audioHash===hash(readFileSync(out)))return out;
+  }
+  const inputs=t.scenes.flatMap(s=>["-i",join(dir,s.audio)]);
+  const filters=t.scenes.map((s,i)=>"["+i+":a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=mono,apad,atrim=duration="+(s.end-s.start).toFixed(6)+",asetpts=PTS-STARTPTS[a"+i+"]");
+  filters.push(t.scenes.map((s,i)=>"[a"+i+"]").join("")+"concat=n="+t.scenes.length+":v=0:a=1[out]");
+  const r=spawnSync("ffmpeg",["-hide_banner","-loglevel","error","-y",...inputs,"-filter_complex",filters.join(";"),"-map","[out]","-c:a","libmp3lame","-q:a","3",out],{encoding:"utf8"});
+  if(r.status!==0)throw Error("旁白合成失败: "+(r.stderr||r.error?.message||""));
+  const m=probeMedia(out);
+  if(!m.streams.some(s=>s.codec_type==="audio")||Math.abs(Number(m.format.duration)-t.duration)>0.15)throw Error("合成旁白时长与时间轴不一致");
+  writeJson(receipt,{fingerprint,audioHash:hash(readFileSync(out)),duration:Number(m.format.duration)});
+  return out;
 }
