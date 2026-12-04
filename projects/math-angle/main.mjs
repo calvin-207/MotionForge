@@ -19,7 +19,7 @@ beats.forEach((b,i)=>{
  tl.to('#knowledge',{autoAlpha:i===0||i===4?0:1,duration:.7},b.t+.5);
  tl.fromTo('#knowledge',{y:25},{y:0,duration:.6,ease:'back.out(1.5)'},b.t+.5);
  tl.to('#ray',{attr:{d:'M300 190L'+(300+210*Math.cos(b.a*Math.PI/180))+' '+(190-165*Math.sin(b.a*Math.PI/180))},duration:1.2,ease:'power2.inOut'},b.t+.7);
- tl.to('#degree',{textContent:b.a+'°',duration:.2},b.t+1.8);
+ tl.set('#degree',{textContent:b.a+'°'},b.t+1.8);
  if(i===4)tl.to('#success',{autoAlpha:1,scale:1,duration:.8,ease:'back.out(1.5)'},b.t+.5);
 });
 window.__timelines=window.__timelines||{};
