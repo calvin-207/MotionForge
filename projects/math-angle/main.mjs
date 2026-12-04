@@ -99,7 +99,7 @@ for (const scene of scenes) {
 
   timeline.fromTo("#subtitle",
     { autoAlpha: 0, y: 24 },
-    { autoAlpha: 1, y: 0, duration: 0.55, ease: "power3.out" },
+    { autoAlpha: 1, y: 0, duration: 0.55, ease: "power3.out", immediateRender: false },
     at + 0.15
   );
 
@@ -117,7 +117,7 @@ for (const scene of scenes) {
   if (visibleMode) {
     timeline.fromTo("#knowledge",
       { autoAlpha: 0, y: 32, scale: 0.97 },
-      { autoAlpha: 1, y: 0, scale: 1, duration: 0.72, ease: "back.out(1.15)" },
+      { autoAlpha: 1, y: 0, scale: 1, duration: 0.72, ease: "back.out(1.15)", immediateRender: false },
       at + 0.38
     );
   } else {
@@ -147,7 +147,7 @@ for (const scene of scenes) {
     }, at + 1.15);
     timeline.to("#angle-arc", { strokeDashoffset: 0, duration: 0.9, ease: "power1.out" }, at + 1.2);
     timeline.set("#angle-value", { textContent: "45°" }, at + 1.3);
-    timeline.fromTo("#angle-value", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5 }, at + 1.5);
+    timeline.fromTo("#angle-value", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5, immediateRender: false }, at + 1.5);
   }
 
   if (scene.stage === 2) {
@@ -169,7 +169,7 @@ for (const scene of scenes) {
     timeline.set("#measure-degree", { textContent: "60°" }, at + 1.3);
     timeline.fromTo(".measure-step",
       { autoAlpha: 0, y: 20 },
-      { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.14, ease: "power2.out" },
+      { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.14, ease: "power2.out", immediateRender: false },
       at + 2.4
     );
   }
@@ -177,7 +177,7 @@ for (const scene of scenes) {
   if (scene.stage === 3) {
     timeline.fromTo(".class-card",
       { autoAlpha: 0, y: 34, scale: 0.94 },
-      { autoAlpha: 1, y: 0, scale: 1, duration: 0.55, stagger: 0.16, ease: "back.out(1.2)" },
+      { autoAlpha: 1, y: 0, scale: 1, duration: 0.55, stagger: 0.16, ease: "back.out(1.2)", immediateRender: false },
       at + 1.15
     );
   }
@@ -195,12 +195,12 @@ for (const scene of scenes) {
   if (scene.stage === 4) {
     timeline.fromTo("#success",
       { autoAlpha: 0, scale: 0.86 },
-      { autoAlpha: 1, scale: 1, duration: 0.9, ease: "back.out(1.25)" },
+      { autoAlpha: 1, scale: 1, duration: 0.9, ease: "back.out(1.25)", immediateRender: false },
       at + 0.55
     );
     timeline.fromTo("#success-stars",
       { y: 30, autoAlpha: 0 },
-      { y: 0, autoAlpha: 1, duration: 0.65, ease: "back.out(1.6)" },
+      { y: 0, autoAlpha: 1, duration: 0.65, ease: "back.out(1.6)", immediateRender: false },
       at + 1.25
     );
   }
