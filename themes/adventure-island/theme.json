@@ -3,7 +3,11 @@
   "name": "冒险岛",
   "version": "0.1.0",
   "description": "面向小学数学科普视频的明亮 2.5D 等距冒险世界",
-  "canvas": { "width": 1920, "height": 1080, "aspectRatio": "16:9" },
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "aspectRatio": "16:9"
+  },
   "palette": {
     "oceanDeep": "#176B8E",
     "oceanBlue": "#2C9FBB",
@@ -15,10 +19,14 @@
   },
   "assets": {
     "worldMapTiles": [
-      "projects/math-angle/assets/world-1.webp",
-      "projects/math-angle/assets/world-2.webp",
-      "projects/math-angle/assets/world-3.webp",
-      "projects/math-angle/assets/world-4.webp"
+      "projects/math-angle/assets/world-01.webp",
+      "projects/math-angle/assets/world-02.webp",
+      "projects/math-angle/assets/world-03.webp",
+      "projects/math-angle/assets/world-04.webp",
+      "projects/math-angle/assets/world-05.webp",
+      "projects/math-angle/assets/world-06.webp",
+      "projects/math-angle/assets/world-07.webp",
+      "projects/math-angle/assets/world-08.webp"
     ]
   },
   "motion": {
