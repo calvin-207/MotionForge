@@ -29,7 +29,7 @@ body{font-family:"Noto Sans SC",system-ui,sans-serif}
 #pin-one{left:25%;top:68%}#pin-two{left:50%;top:44%}#pin-three{left:78%;top:68%}
 #hero-title{position:absolute;left:0;right:0;top:56px;text-align:center;z-index:8;pointer-events:none}
 #hero-title .main{display:inline-block;padding:10px 42px 18px;border-radius:24px;background:linear-gradient(180deg,#1a6c91e8,#114b6de8);border:3px solid #a9e7e8;box-shadow:0 12px 35px #083b5a55;font-size:72px;line-height:1.12;font-weight:900;letter-spacing:5px;text-shadow:0 5px 0 #0a4768,0 10px 20px #052e48aa}
-#hero-title .sub{margin-top:18px;font-size:30px;font-weight:800;letter-spacing:4px;color:#fff4cf;text-shadow:0 3px 8px #17475b}
+#hero-title .sub{margin-top:18px;font-size:30px;font-weight:800;letter-spacing:4px;color:#ffffff;text-shadow:0 3px 8px #17475b}
 #hud{position:absolute;top:42px;left:56px;right:56px;display:flex;justify-content:space-between;align-items:flex-start;z-index:30;pointer-events:none}
 .hud-pill{padding:15px 24px;border-radius:22px;background:#103f5ddf;border:2px solid #a9dfe7;box-shadow:0 8px 22px #07344b55;font-size:28px;font-weight:800;letter-spacing:1px}
 #progress-wrap{display:flex;align-items:center;gap:18px}
@@ -58,8 +58,8 @@ body{font-family:"Noto Sans SC",system-ui,sans-serif}
 #measure-degree{font-size:33px;font-weight:900;fill:#a86620}
 .measure-steps{position:absolute;left:0;right:0;bottom:0;display:flex;gap:12px}
 .measure-step{flex:1;padding:12px 10px;border-radius:14px;background:#e9f3ed;border:2px solid #c8dfd4;text-align:center;color:#3c6574;font-size:28px;font-weight:800}
-.measure-step b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;margin-right:6px;background:#4e9db0;color:white}
-#classify-visual{display:flex;gap:16px;align-items:stretch}
+.measure-step b{display:inline-grid;place-items:center;width:32px;height:32px;line-height:1;font-size:20px;border-radius:50%;margin-right:6px;background:#4e9db0;color:white}
+#classify-visual{display:flex;gap:16px;align-items:stretch;height:320px}
 .class-card{flex:1;min-width:0;border-radius:20px;padding:18px 12px;background:linear-gradient(180deg,#f0f7ef,#e7f0e9);border:2px solid #d0e2d4;text-align:center;box-shadow:0 8px 20px #315e4815}
 .class-card:nth-child(2){background:linear-gradient(180deg,#fff7e6,#f8edd2);border-color:#f0d8a2}
 .class-card:nth-child(3){background:linear-gradient(180deg,#f1edff,#e7e4fa);border-color:#d4cdf4}
@@ -71,13 +71,13 @@ body{font-family:"Noto Sans SC",system-ui,sans-serif}
 #avatar-ring{position:absolute;left:0;top:0;width:178px;height:178px;border-radius:50%;padding:8px;background:linear-gradient(145deg,#fff,#f8c16d);box-shadow:0 0 0 5px #fff9,0 12px 30px #163c4e55}
 #avatar{width:100%;height:100%;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#d9f3ec,#f8d5a0)}
 #avatar svg{width:100%;height:100%;display:block}
-#presenter-dialog{position:absolute;left:150px;top:92px;width:340px;min-height:128px;padding:20px 24px;border-radius:24px 24px 24px 7px;background:#fffdf4;border:4px solid #f1d7a2;box-shadow:0 12px 25px #173e4e33;color:#254c61;font-size:28px;font-weight:800;line-height:1.35}
+#presenter-dialog{position:absolute;left:150px;top:92px;width:340px;min-height:128px;padding:20px 24px;border-radius:24px 24px 24px 7px;background:#fffdf4;border:4px solid #f1d7a2;box-shadow:0 12px 25px #173e4e33;color:#254c61;font-size:32px;font-weight:800;line-height:1.25}
 #presenter-dialog:before{content:"";position:absolute;left:-17px;bottom:20px;border-width:12px 18px 12px 0;border-style:solid;border-color:transparent #f1d7a2 transparent transparent}
 #subtitle{position:absolute;left:310px;right:310px;bottom:44px;min-height:82px;padding:19px 38px;border-radius:22px;background:#103e5bdc;border:2px solid #86cbd3;box-shadow:0 12px 30px #07374c55;text-align:center;font-size:29px;font-weight:800;line-height:1.45;z-index:28;color:#fff9e9}
 #success{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at center,#145a6a25,transparent 60%);opacity:0;visibility:hidden;z-index:40;pointer-events:none}
 #success-title{font-size:112px;font-weight:1000;letter-spacing:8px;color:#fff2b8;text-shadow:0 8px 0 #b46d25,0 18px 35px #073a4f}
 #success-copy{padding:18px 38px;border-radius:20px;background:#0d4669e8;border:3px solid #f2d17f;font-size:34px;font-weight:900;color:white}
-#success-stars{font-size:88px;letter-spacing:18px;color:#ffdb66;text-shadow:0 7px 0 #a56b26,0 10px 24px #0a3a4c}
+#success-stars{font-size:88px;letter-spacing:18px;color:#fff6c9;text-shadow:0 7px 0 #a56b26,0 10px 24px #0a3a4c}
 </style>
 </head>
 <body>
@@ -86,12 +86,12 @@ body{font-family:"Noto Sans SC",system-ui,sans-serif}
   <div id="ocean"></div>
   <div id="sea-glow-a" class="sea-glow" aria-hidden="true"></div>
   <div id="sea-glow-b" class="sea-glow" aria-hidden="true"></div>
-  <div id="map-camera">
+  <div id="map-camera" data-layout-allow-overflow>
     <div id="world-art-grid" aria-hidden="true"><img class="world-tile" src="assets/world-01.webp" alt=""><img class="world-tile" src="assets/world-02.webp" alt=""><img class="world-tile" src="assets/world-03.webp" alt=""><img class="world-tile" src="assets/world-04.webp" alt=""><img class="world-tile" src="assets/world-05.webp" alt=""><img class="world-tile" src="assets/world-06.webp" alt=""><img class="world-tile" src="assets/world-07.webp" alt=""><img class="world-tile" src="assets/world-08.webp" alt=""></div>
     <div id="world-vignette"></div>
-    <div class="map-pin" id="pin-one"><div class="pin-label">第一关 · 认识角</div><div class="pin-dot">1</div></div>
-    <div class="map-pin" id="pin-two"><div class="pin-label">第二关 · 测量角</div><div class="pin-dot">2</div></div>
-    <div class="map-pin" id="pin-three"><div class="pin-label">第三关 · 角的分类</div><div class="pin-dot">3</div></div>
+    <div class="map-pin" id="pin-one"><div class="pin-dot" data-layout-ignore>1</div></div>
+    <div class="map-pin" id="pin-two"><div class="pin-dot" data-layout-ignore>2</div></div>
+    <div class="map-pin" id="pin-three"><div class="pin-dot" data-layout-ignore>3</div></div>
   </div>
   <div id="hero-title">
     <div class="main">数学冒险岛</div>
