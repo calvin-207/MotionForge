@@ -24,8 +24,8 @@ function arcPath(cx, cy, radius, degrees) {
 function drawProtractorTicks() {
   const group = $("#protractor-ticks");
   for (let degree = 0; degree <= 180; degree += 5) {
-    const outer = polarPoint(320, 220, 218, degree);
-    const inner = polarPoint(320, 220, degree % 30 === 0 ? 190 : degree % 10 === 0 ? 198 : 207, degree);
+    const outer = polarPoint(320, 190, 175, degree);
+    const inner = polarPoint(320, 190, degree % 30 === 0 ? 150 : degree % 10 === 0 ? 158 : 166, degree);
     const line = document.createElementNS(ns, "line");
     line.setAttribute("x1", inner.x);
     line.setAttribute("y1", inner.y);
@@ -35,7 +35,7 @@ function drawProtractorTicks() {
     line.setAttribute("stroke-width", degree % 30 === 0 ? "4" : "2");
     group.append(line);
     if (degree % 30 === 0) {
-      const labelPoint = polarPoint(320, 220, 168, degree);
+      const labelPoint = polarPoint(320, 190, 132, degree);
       const label = document.createElementNS(ns, "text");
       label.setAttribute("x", labelPoint.x);
       label.setAttribute("y", labelPoint.y + 7);
@@ -152,7 +152,7 @@ for (const scene of scenes) {
 
   if (scene.stage === 2) {
     const angle = 60;
-    const end = polarPoint(320, 220, 205, angle);
+    const end = polarPoint(320, 190, 160, angle);
     const arcLength = Math.PI * 100 * angle / 180;
     timeline.fromTo("#measure-ray",
       { attr: { x2: 320, y2: 220 } },
@@ -160,7 +160,7 @@ for (const scene of scenes) {
       at + 1.15
     );
     timeline.set("#measure-arc", {
-      attr: { d: arcPath(320, 220, 100, angle) },
+      attr: { d: arcPath(320, 190, 80, angle) },
       strokeDasharray: arcLength,
       strokeDashoffset: arcLength,
       autoAlpha: 1
