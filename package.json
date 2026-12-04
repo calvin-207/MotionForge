@@ -1,6 +1,6 @@
 {
   "name": "motionforge",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Agent-driven procedural video production engine",
   "type": "module",
@@ -21,7 +21,9 @@
     "prerender": "npm run generate:ambient",
     "prerender:draft": "npm run generate:ambient",
     "prelint:video": "npm run generate:ambient",
-    "validate:topics": "node scripts/validate-topic-packs.mjs"
+    "validate:topics": "node scripts/validate-topic-packs.mjs",
+    "mf": "node --env-file-if-exists=.env scripts/motionforge.mjs",
+    "studio": "node scripts/studio.mjs"
   },
   "devDependencies": {
     "hyperframes": "^0.10.10"

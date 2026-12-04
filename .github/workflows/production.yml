@@ -1,0 +1,47 @@
+name: MotionForge Production
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  production-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install media tools and fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk
+      - run: npm install
+      - run: npm test
+      - run: npm run validate:topics
+      - name: Create all 12 independent projects
+        run: |
+          node --input-type=module -e 'import {readFileSync} from "node:fs";import {spawnSync} from "node:child_process";for(const t of JSON.parse(readFileSync("content-library/index.json")).topics){const r=spawnSync(process.execPath,["scripts/motionforge.mjs","init",t.id],{stdio:"inherit"});if(r.status!==0)process.exit(1)}'
+      - name: Final media path (synthetic fixture, no paid calls)
+        run: node scripts/smoke-media.mjs
+      - name: Generic project lint and visual check
+        run: |
+          npm run mf -- lint 2026-ai-agent
+          npm run mf -- check 2026-ai-agent
+      - name: Render and verify generic topic (no paid API)
+        run: |
+          npm run mf -- render 2026-ai-agent
+          npm run mf -- verify 2026-ai-agent
+          ffmpeg -hide_banner -loglevel error -i .motionforge/2026-ai-agent/draft.mp4 -vf "fps=1/10,scale=480:-1,tile=3x2" -frames:v 1 .motionforge/2026-ai-agent/contact.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motionforge-production-draft
+          path: |
+            .motionforge/2026-ai-agent/draft.mp4
+            .motionforge/2026-ai-agent/contact.jpg
+            .motionforge/2026-ai-agent/timeline.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
