@@ -22,11 +22,13 @@ if (probe.status !== 0) {
 
 const metadata = JSON.parse(probe.stdout);
 const video = metadata.streams.find((stream) => stream.codec_type === "video");
+const audio = metadata.streams.find((stream) => stream.codec_type === "audio");
 const duration = Number(metadata.format.duration);
 const [fpsNumerator, fpsDenominator] = (video?.r_frame_rate || "0/1").split("/").map(Number);
 const fps = fpsDenominator ? fpsNumerator / fpsDenominator : 0;
 
 if (!video || !video.width || !video.height) throw new Error("视频流缺少有效画面尺寸");
+if (!audio) throw new Error("MP4 缺少音轨，背景音乐没有成功合成");
 if (Math.abs(duration - 54) > 1.5) throw new Error("视频时长不符合 54 秒分镜：" + duration);
 if (fps < 24) throw new Error("帧率低于 24 FPS：" + fps);
 if (video.width < 1280 || video.height < 720) throw new Error("输出分辨率低于 720p：" + video.width + "x" + video.height);
