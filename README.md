@@ -1,12 +1,21 @@
 # MotionForge
 
-**Agent 驱动的程序化视频生产引擎**。以 HTML/SVG/CSS + GSAP 描述动画，由 HyperFrames 负责时间轴寻址、预览和 MP4 渲染。
+**Agent 驱动的程序化视频生产引擎。** 让 Agent 负责研究、脚本和分镜，让 AI 美术资产负责画面质感，让 GSAP 负责确定性动画，让 HyperFrames + FFmpeg 负责渲染。
 
-首个示例：**数学冒险岛——角的度量**（54 秒、16:9、5 个场景）。
+当前示例：**《数学冒险岛：角的度量》**，1920×1080、30 FPS、54 秒，采用 2.5D 岛屿场景、角色讲解、知识卡片和数学图形动画。
+
+## 当前版本
+
+- Adventure Island 视觉主题与 AI 生成的世界地图背景
+- 统一分镜数据（场景时长、镜头焦点、角色对白、字幕、知识卡片）
+- GSAP 可寻址动画时间轴
+- 认识角、量角器测量、锐角/直角/钝角分类三种教学视觉
+- Node.js 分镜和 Composition 契约测试
+- HyperFrames Lint / Check / MP4 渲染工作流
 
 ## 快速开始
 
-环境：Node.js **22.19+**、FFmpeg、可访问 npm 与 GSAP CDN 的网络。
+环境：Node.js 22.19+、FFmpeg（ffmpeg 和 ffprobe 在 PATH 中）、可访问 npm registry 与 GSAP CDN 的网络。
 
 ```bash
 git clone https://github.com/calvin-207/MotionForge.git
@@ -15,10 +24,11 @@ npm install
 npm test
 npm run doctor
 npm run lint:video
+npm run check:visual
 npm run preview
 ```
 
-根据 HyperFrames Preview 输出打开 Studio。渲染草稿：
+根据 HyperFrames CLI 输出打开 Studio 预览。渲染草稿：
 
 ```bash
 npm run render:draft
@@ -30,19 +40,29 @@ npm run render:draft
 npm run render
 ```
 
-MP4 输出到 `outputs/`。Windows 安装 FFmpeg 后，将同时包含 `ffmpeg.exe` 和 `ffprobe.exe` 的 bin 目录加入 PATH。
+MP4 输出到仓库根目录的 `outputs/`。
 
-## 项目说明
+## 项目结构
 
-- `projects/math-angle/index.html`：HyperFrames composition 根入口（1920×1080，54 秒）。
-- `projects/math-angle/main.mjs`：GSAP 可寻址动画时间轴。
-- `projects/math-angle/storyboard.mjs`：场景、文案和时间节点。
-- `engine/`：通用时间轴逻辑。
-- `tests/`：Node 内置测试。
-- `.github/workflows/ci.yml`：GitHub Actions 自动测试、lint、草稿 MP4 渲染并上传 Artifact。
+- `engine/`：可复用时间轴工具
+- `projects/math-angle/`：第一条数学科普视频
+- `projects/math-angle/assets/`：本项目美术资产
+- `projects/math-angle/storyboard.mjs`：单一事实来源，定义场景、镜头、文案和知识卡片
+- `projects/math-angle/main.mjs`：GSAP 导演时间轴
+- `tests/`：分镜、时间轴与 Composition 契约测试
+- `themes/adventure-island/`：视觉主题规范
+- `.github/workflows/ci.yml`：自动测试、视觉检查和 MP4 草稿渲染
+
+## 创作原则
+
+1. 美术资产不再由一堆基础几何形状代替；SVG 主要负责数学图形和可解释的数据可视化。
+2. 分镜数据是唯一事实来源，旁白、字幕、镜头、卡片必须从同一份时间轴派生。
+3. 每个 GSAP timeline 必须暂停、有限、同步注册，并支持任意时间点 seek。
+4. 通过 Lint 不等于画面好看；必须查看代表性关键帧和完整成片。
+5. AI 生成素材必须经过人工筛选，检查风格一致性、角色一致性和画面可读性。
 
 ## 当前边界
 
-本仓库已接入 HyperFrames composition 合约和 CLI 命令，但本次开发环境无法直接访问 GitHub/npm 网络，且当前容器 Node 版本低于 HyperFrames 要求，因此尚未在本环境执行真实 HyperFrames lint、浏览器检查或 MP4 渲染。GitHub Actions 会在云端 runner 上完成端到端验证。首版示例暂不包含 ElevenLabs 配音，后续以环境变量接入，绝不将密钥提交到仓库。
+当前版本已完成视觉主题第一轮改造，但仍是单集示范工程。ElevenLabs、旁白对齐、WorkBuddy 自动脚本生产、分镜自动生图和批量视频项目管理尚未接入。不要将未实现的功能当作已交付能力。
 
-详细说明见 `docs/GETTING-STARTED.md` 与 `docs/ARCHITECTURE.md`。
+详细说明见 `docs/GETTING-STARTED.md`、`docs/ARCHITECTURE.md` 和 `docs/VISUAL-DESIGN.md`。
