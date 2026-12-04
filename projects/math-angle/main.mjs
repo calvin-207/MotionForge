@@ -7,6 +7,17 @@ const ns = "http://www.w3.org/2000/svg";
 const timeline = gsap.timeline({ paused: true });
 const camera = $("#map-camera");
 
+timeline.fromTo("#sea-glow-a",
+  { x: -80, y: 0, autoAlpha: 0.35 },
+  { x: 1680, y: -80, autoAlpha: 0.55, duration: VIDEO.duration, ease: "none", immediateRender: false },
+  0
+);
+timeline.fromTo("#sea-glow-b",
+  { x: 350, y: 0, autoAlpha: 0.25 },
+  { x: -1150, y: 60, autoAlpha: 0.42, duration: VIDEO.duration, ease: "none", immediateRender: false },
+  0
+);
+
 function polarPoint(cx, cy, radius, degrees) {
   const radians = (degrees * Math.PI) / 180;
   return {
