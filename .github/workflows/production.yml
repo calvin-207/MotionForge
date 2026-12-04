@@ -26,6 +26,11 @@ jobs:
           node --input-type=module -e 'import {readFileSync} from "node:fs";import {spawnSync} from "node:child_process";for(const t of JSON.parse(readFileSync("content-library/index.json")).topics){const r=spawnSync(process.execPath,["scripts/motionforge.mjs","init",t.id],{stdio:"inherit"});if(r.status!==0)process.exit(1)}'
       - name: Final media path (synthetic fixture, no paid calls)
         run: node scripts/smoke-media.mjs
+      - name: Intelligence orchestration and operations (offline)
+        run: |
+          npm run mf -- produce 2026-ai-agent
+          npm run mf -- rank
+          npm run mf -- calendar 7
       - name: Generic project lint and visual check
         run: |
           npm run mf -- lint 2026-ai-agent
@@ -42,6 +47,10 @@ jobs:
             .motionforge/2026-ai-agent/draft.mp4
             .motionforge/2026-ai-agent/contact.jpg
             .motionforge/2026-ai-agent/timeline.json
+            .motionforge/2026-ai-agent/导演分镜.json
+            .motionforge/2026-ai-agent/quality.json
+            .motionforge/2026-ai-agent/workflow.json
+            .motionforge/operations/calendar.json
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14

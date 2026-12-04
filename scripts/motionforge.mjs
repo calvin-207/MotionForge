@@ -65,17 +65,18 @@ async function main(){
   }
   if(cmd==="quality"){
     const report=inspectAssets(dir,p);atomicJson(join(dir,"quality.json"),report);
-    if(args.includes("--model")){paid();const result=await critiqueAssets(dir,p,report,modelOpts());atomicJson(join(dir,"quality-model.json"),result);}
+    if(args.includes("--model")){paid();const result=await critiqueAssets(dir,p,report,modelOpts());atomicJson(join(dir,"quality-model.json"),{...result,packHash:hash(JSON.stringify(p))});}
     console.log(JSON.stringify(report,null,2));return;
   }
   if(cmd==="repair"){
     paid();const path=join(dir,"quality-model.json");if(!existsSync(path))throw Error("先执行 quality --model --paid");
     const limitIndex=args.indexOf("--limit"),limit=limitIndex<0?1:Number(args[limitIndex+1]);
     const old=readJson(path),local=inspectAssets(dir,p),results=[];
+    if(old.model!==modelOpts().model)throw Error("评审模型变化，请先重新质检");
     const candidates=repairCandidates(old,limit);
     for(const candidate of candidates){
       const original=local.items.find(x=>x.id===candidate.id);
-      if(!original||original.fileHash!==candidate.fileHash){results.push({id:candidate.id,status:"stale-review"});continue;}
+      if(!original||original.fileHash!==candidate.fileHash||old.packHash!==hash(JSON.stringify(p))){results.push({id:candidate.id,status:"stale-review"});continue;}
       const staging=mkdtempSync(join(dir,".repair-"));
       try{
         cpSync(join(dir,"assets"),join(staging,"assets"),{recursive:true});
@@ -85,7 +86,7 @@ async function main(){
         if(original.path!==newPath)rmSync(join(staging,original.path),{force:true});
         const newLocal=inspectAssets(staging,p),newItem=newLocal.items.find(x=>x.id===candidate.id);
         if(!newItem||newLocal.issues.some(x=>x.id===candidate.id&&x.severity==="error"))throw Error("返工图片本地质检失败");
-        const compared=await critiqueAssets(staging,p,{...newLocal,items:[newItem]},modelOpts());
+        const compared=await critiqueAssets(staging,p,{...newLocal,reference:newLocal.items.find(x=>x.id===p.scenes[0].id),items:[newItem]},modelOpts());
         const next=compared.items[0];if(next.score<=candidate.score){results.push({id:candidate.id,status:"kept-original",before:candidate.score,after:next.score});continue;}
         const backup=join(dir,"assets","backups",original.fileHash.slice(0,16));mkdirSync(backup,{recursive:true});copyFileSync(join(dir,original.path),join(backup,original.path.split("/").at(-1)));
         copyFileSync(join(staging,newPath),join(dir,newPath));

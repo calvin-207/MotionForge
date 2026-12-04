@@ -15,3 +15,7 @@ description: 使用 MotionForge 完成知识视频的选题、资料核验、审
 7. 渲染：运行 render <id> --final、verify <id> --final，再用 export <id> 生成发布包；检查完整 MP4 与代表性关键帧。失败记录原因，修复后重新验收。交付工程路径、脚本、素材、音频、时间轴和 MP4。未生成文件必须标明，不自动发布。
 
 工作流状态：选题 → 研究 → 改稿 → 素材 → 配音 → 预览 → 人工审核 → 渲染 → 验收。每一步以真实文件及测试为证据，保留可重建工程。每次仅在得到明确允许时使用付费供应商。
+
+## V0.4 可执行智能工作流
+
+先阅读 docs/INTELLIGENCE.md。无付费授权时执行 `npm run mf -- direct <id>`、`npm run mf -- quality <id>` 和 `npm run mf -- produce <id> --draft`。有明确授权及配置时才执行 `npm run mf -- produce <id> --paid --model --repair --draft`，检查 workflow.json、导演分镜.json、quality.json、quality-model.json 与 repair.json。不得自动批准。运营用 rank/calendar；discover --paid 生成待审核的公开热点候选，核验后导入 signals.json；真实指标通过 metrics.json 导入。
