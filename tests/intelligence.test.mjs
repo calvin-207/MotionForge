@@ -60,3 +60,5 @@ test("知识动画只从原始明确文字派生，前景图层支持独立动�
  const tl=makeTimeline(p,dir);assert.equal(tl.scenes[0].foreground,"assets/"+p.scenes[0].id+"-foreground.png");const html=composition(tl);
  assert.match(html,/class="foreground"/);assert.match(html,/id="node-0-0"/);assert.match(html,/id="node-0-2"/);
 });
+
+test("WorkBuddy 项目技能入口存在，明确停点及付费边界",()=>{const skill=readFileSync(resolve(".codebuddy/skills/motionforge-producer/SKILL.md"),"utf8");assert.match(skill,/name: motionforge-producer/);assert.match(skill,/不加 --draft/);assert.match(skill,/明确付费授权/);assert.match(skill,/approve <id> --reviewed/);});

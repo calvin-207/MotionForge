@@ -65,7 +65,13 @@ async function main(){
   }
   if(cmd==="quality"){
     const report=inspectAssets(dir,p);atomicJson(join(dir,"quality.json"),report);
-    if(args.includes("--model")){paid();const result=await critiqueAssets(dir,p,report,modelOpts());atomicJson(join(dir,"quality-model.json"),{...result,packHash:hash(JSON.stringify(p))});}
+    if(args.includes("--model")){
+      paid();const opts=modelOpts(),reviewPath=join(dir,"quality-model.json");
+      const packHash=hash(JSON.stringify(p)),assetHash=hash(JSON.stringify(report.items.map(x=>[x.id,x.fileHash])));
+      const cached=existsSync(reviewPath)?readJson(reviewPath):null;
+      if(!args.includes("--refresh")&&cached?.packHash===packHash&&cached?.assetHash===assetHash&&cached?.model===opts.model)console.log("复用模型质检记录");
+      else{const result=await critiqueAssets(dir,p,report,opts);atomicJson(reviewPath,{...result,packHash,assetHash});}
+    }
     console.log(JSON.stringify(report,null,2));return;
   }
   if(cmd==="repair"){
