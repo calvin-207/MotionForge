@@ -14,7 +14,12 @@
     "render": "node scripts/ensure-output.mjs && cd projects/math-angle && npx hyperframes render --quality standard --workers 1 --output ../../outputs/math-angle.mp4",
     "render:draft": "node scripts/ensure-output.mjs && cd projects/math-angle && npx hyperframes render --quality draft --workers 1 --output ../../outputs/math-angle-draft.mp4",
     "check": "npm test && npm run lint:video && npm run check:visual",
-    "verify:video": "node scripts/verify-video.mjs"
+    "verify:video": "node scripts/verify-video.mjs",
+    "generate:ambient": "node scripts/generate-ambient.mjs",
+    "prepreview": "npm run generate:ambient",
+    "precheck:visual": "npm run generate:ambient",
+    "prerender": "npm run generate:ambient",
+    "prerender:draft": "npm run generate:ambient"
   },
   "devDependencies": {
     "hyperframes": "^0.10.10"
