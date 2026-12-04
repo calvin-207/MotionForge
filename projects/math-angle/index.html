@@ -17,7 +17,7 @@ body{font-family:"Noto Sans SC",system-ui,sans-serif}
 #ocean{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,#57c4d0 0%,#2c9fbb 52%,#176b8e 100%)}
 #ocean:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#ffffff17,transparent 34%,transparent 70%,#052e4b22);z-index:2;pointer-events:none}
 #map-camera{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
-#world-art-grid{position:absolute;inset:0;width:1920px;height:1080px;display:grid;grid-template-columns:960px 960px;grid-template-rows:540px 540px;overflow:hidden}
+#world-art-grid{position:absolute;inset:0;width:1920px;height:1080px;display:grid;grid-template-columns:repeat(4,480px);grid-template-rows:repeat(2,540px);overflow:hidden}
 .world-tile{width:960px;height:540px;object-fit:fill;display:block}
 #world-vignette{position:absolute;inset:0;background:linear-gradient(180deg,#063d5924,transparent 22%,transparent 76%,#07374b2e);pointer-events:none}
 .map-pin{position:absolute;z-index:4;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -81,7 +81,7 @@ body{font-family:"Noto Sans SC",system-ui,sans-serif}
 <div id="root" data-composition-id="math-angle" data-start="0" data-duration="54" data-width="1920" data-height="1080">
   <div id="ocean"></div>
   <div id="map-camera">
-    <div id="world-art-grid" aria-hidden="true"><img class="world-tile" src="assets/world-1.webp" alt=""><img class="world-tile" src="assets/world-2.webp" alt=""><img class="world-tile" src="assets/world-3.webp" alt=""><img class="world-tile" src="assets/world-4.webp" alt=""></div>
+    <div id="world-art-grid" aria-hidden="true"><img class="world-tile" src="assets/world-01.webp" alt=""><img class="world-tile" src="assets/world-02.webp" alt=""><img class="world-tile" src="assets/world-03.webp" alt=""><img class="world-tile" src="assets/world-04.webp" alt=""><img class="world-tile" src="assets/world-05.webp" alt=""><img class="world-tile" src="assets/world-06.webp" alt=""><img class="world-tile" src="assets/world-07.webp" alt=""><img class="world-tile" src="assets/world-08.webp" alt=""></div>
     <div id="world-vignette"></div>
     <div class="map-pin" id="pin-one"><div class="pin-label">第一关 · 认识角</div><div class="pin-dot">1</div></div>
     <div class="map-pin" id="pin-two"><div class="pin-label">第二关 · 测量角</div><div class="pin-dot">2</div></div>
