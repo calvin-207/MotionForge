@@ -1,0 +1,10 @@
+{
+  "name": "motionforge-math-angle",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "hyperframes lint",
+    "preview": "hyperframes preview",
+    "render": "hyperframes render --quality standard --workers 1 --output ../../outputs/math-angle.mp4"
+  }
+}
