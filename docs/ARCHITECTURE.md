@@ -6,8 +6,8 @@
 2. **导演层**：`storyboard.mjs` 定义场景起止、镜头焦点、角色对白、字幕、卡片模式与重点角度。
 3. **资产层**：主题背景、角色、道具、UI 素材；AI 生成图像负责美术质感。
 4. **动画层**：GSAP 将场景数据转化为确定性、可 seek 的动画时间轴；SVG 负责数学图形。
-5. **渲染层**：HyperFrames 捕获 Composition，FFmpeg 输出 MP4。
-6. **质量层**：Node 测试、HyperFrames lint、浏览器 check、关键帧抽检和完整视频复核。
+5. **音频层**：当前由 FFmpeg 合成低音量原创氛围音乐；后续接入 ElevenLabs 旁白和时间戳对齐。\n6. **渲染层**：HyperFrames 捕获 Composition，FFmpeg 输出 MP4。
+7. **质量层**：Node 测试、HyperFrames lint、浏览器 check、关键帧抽检和完整视频复核。
 
 ## Composition 合约
 
