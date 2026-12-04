@@ -19,7 +19,8 @@
     "prepreview": "npm run generate:ambient",
     "precheck:visual": "npm run generate:ambient",
     "prerender": "npm run generate:ambient",
-    "prerender:draft": "npm run generate:ambient"
+    "prerender:draft": "npm run generate:ambient",
+    "prelint:video": "npm run generate:ambient"
   },
   "devDependencies": {
     "hyperframes": "^0.10.10"
