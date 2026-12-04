@@ -147,7 +147,7 @@ async function main(){
     try{
       const cover=imageFor(dir,"cover");
       const outputFiles=["final.mp4","final.mp4.json","topic-pack.json","资料.md","疑问.md","改稿.html","定稿.md","旁白稿.txt","旁白.mp3","旁白合成.json","字幕.srt","旁白对齐.json","发布.md","timeline.json","素材清单.json","review.json","index.html","导演分镜.json",cover];
-      for(const s of t.scenes)outputFiles.push(s.asset,s.audio,"audio/"+s.id+".json");
+      for(const s of t.scenes){outputFiles.push(s.asset,s.audio,"audio/"+s.id+".json");if(s.foreground)outputFiles.push(s.foreground);}
       for(const f of new Set(outputFiles)){const dst=join(tmp,f);mkdirSync(dirname(dst),{recursive:true});copyFileSync(join(dir,f),dst);}
       copyFileSync(join(dir,cover),join(tmp,"cover."+cover.split(".").at(-1)));
       writeJson(join(tmp,"验收.json"),metadata);renameSync(tmp,target);

@@ -34,6 +34,7 @@ export function inspectAssets(dir,p,{decode=pixels,probe=probeMedia}={}){
    seen.push({id,fileHash,grid});items.push({id,path,fileHash,width:v?.width,height:v?.height,...stats});
   }catch{issue(id,"decode","error","无法读取图片或解码");}
  }
+ for(const s of p.scenes){const layer=imageFor(dir,s.id+"-foreground");if(!layer)continue;try{const full=join(dir,layer),v=probe(full).streams.find(x=>x.codec_type==="video"),bg=items.find(x=>x.id===s.id);if(!v||!bg||v.width!==bg.width||v.height!==bg.height||!/(rgba|bgra|argb|abgr|yuva|gbrap|ya8)/i.test(v.pix_fmt??""))issue(s.id,"foreground-format","error","前景需与底图同尺寸且包含透明通道");decode(full);}catch{issue(s.id,"foreground-decode","error","前景无法解码");}}
  return {version:1,method:"local-pixel-heuristics",items,issues,passed:!issues.some(i=>i.severity==="error"),note:"像素检查不是审美评分、事实核验或版权审核。"};
 }
 function thumbnail(path){

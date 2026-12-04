@@ -25,3 +25,11 @@ export function captionCues(text,start,end,alignment){
  const exact=alignment&&alignment.characters?.length===chars.length&&alignment.characters.every((c,i)=>c===chars[i]);
  return groups.map(([a,b])=>({text:chars.slice(a,b).join(""),start:start+(exact?alignment.character_start_times_seconds[a]:span*a/chars.length),end:Math.min(end,start+(exact?(b<chars.length?alignment.character_start_times_seconds[b]:alignment.character_end_times_seconds[b-1]):span*b/chars.length)),timing:exact?"aligned":"estimated"})).filter(c=>c.end>c.start);
 }
+
+export function knowledgeGraphic(text){
+ const separator=text.includes("→")?"→":text.includes("·")?"·":null;
+ if(!separator)return null;
+ const labels=text.split(separator).map(x=>x.trim()).filter(Boolean);
+ if(labels.length<2||labels.length>4||labels.some(x=>Array.from(x).length>12))return null;
+ return {type:separator==="→"?"flow":"list",labels};
+}

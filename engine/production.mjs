@@ -1,4 +1,4 @@
-import { rulePlan, validatePlan, captionCues } from "./director.mjs";
+import { rulePlan, validatePlan, captionCues, knowledgeGraphic } from "./director.mjs";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from "node:fs";
 import { resolve, join, dirname } from "node:path";
 import { createHash } from "node:crypto";
@@ -24,7 +24,7 @@ export function validatePack(p) {
   return p;
 }
 export function probeMedia(path) {
-  const r=spawnSync("ffprobe",["-v","error","-show_entries","format=duration:stream=codec_type,width,height,r_frame_rate","-of","json",path],{encoding:"utf8"});
+  const r=spawnSync("ffprobe",["-v","error","-show_entries","format=duration:stream=codec_type,width,height,r_frame_rate,pix_fmt","-of","json",path],{encoding:"utf8"});
   if(r.status!==0) throw Error("ffprobe 无法读取 "+path+": "+(r.stderr||r.error?.message||""));
   return JSON.parse(r.stdout);
 }
@@ -59,14 +59,14 @@ export function makeTimeline(pack,dir) {
     const v=voiced?voices[i]:null;
     const frames=Math.ceil((v?v.duration+0.45:s.end-s.start)*30);
     const start=cursor/30; cursor+=frames;
-    return {...s,start,end:cursor/30,asset:imageFor(dir,s.id),audio:v?"audio/"+s.id+".mp3":null,audioDuration:v?.duration??null,direction:plan.shots[i],captions:captionCues(s.narration,start,v?start+v.duration:cursor/30,v?.alignment)};
+    return {...s,start,end:cursor/30,asset:imageFor(dir,s.id),audio:v?"audio/"+s.id+".mp3":null,audioDuration:v?.duration??null,direction:plan.shots[i],foreground:imageFor(dir,s.id+"-foreground"),graphic:knowledgeGraphic(s.on_screen_text),captions:captionCues(s.narration,start,v?start+v.duration:cursor/30,v?.alignment)};
   });
   return {directorMethod:plan.method,id:pack.id,title:pack.title,category:pack.category,width:1920,height:1080,fps:30,duration:cursor/30,timing:voiced?"elevenlabs-character-alignment":"planned-draft",scenes};
 }
 function stamp(t) { const ms=Math.round(t*1000);return [Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,"0")).join(":")+","+String(ms%1000).padStart(3,"0"); }
 export function subtitles(t) {return t.scenes.flatMap(s=>s.captions??[{text:s.narration,start:s.start,end:s.end}]).map((s,i)=>[i+1,stamp(s.start)+" --> "+stamp(s.end),s.text].join("\n")).join("\n\n")+"\n";}
 export function approvalFingerprint(dir,p,t) {
-  return hash(JSON.stringify({pack:p,timing:t.timing,composition:existsSync(join(dir,"index.html"))?hash(readFileSync(join(dir,"index.html"))):null,cover:imageFor(dir,"cover")?hash(readFileSync(join(dir,imageFor(dir,"cover")))):null,images:t.scenes.map(s=>s.asset?hash(readFileSync(join(dir,s.asset))):null),audio:t.scenes.map(s=>s.audio?[hash(readFileSync(join(dir,s.audio))),hash(readFileSync(join(dir,"audio",s.id+".json")))]:null)}));
+  return hash(JSON.stringify({pack:p,timing:t.timing,composition:existsSync(join(dir,"index.html"))?hash(readFileSync(join(dir,"index.html"))):null,cover:imageFor(dir,"cover")?hash(readFileSync(join(dir,imageFor(dir,"cover")))):null,images:t.scenes.map(s=>[s.asset?hash(readFileSync(join(dir,s.asset))):null,s.foreground?hash(readFileSync(join(dir,s.foreground))):null]),audio:t.scenes.map(s=>s.audio?[hash(readFileSync(join(dir,s.audio))),hash(readFileSync(join(dir,"audio",s.id+".json")))]:null)}));
 }
 export function assertReady(dir,p,t,{approved=true}={}) {
   const missing=t.scenes.filter(s=>!s.asset).map(s=>s.id);
@@ -78,6 +78,7 @@ export function assertReady(dir,p,t,{approved=true}={}) {
   for(const s of t.scenes) {
     const image=probeMedia(join(dir,s.asset)).streams.find(x=>x.codec_type==="video");
     if(!image||image.width<1280||image.height<720)throw Error("美术尺寸不足 1280×720: "+s.id);
+    if(s.foreground){const fg=probeMedia(join(dir,s.foreground)).streams.find(x=>x.codec_type==="video");if(!fg||fg.width!==image.width||fg.height!==image.height||!/(rgba|bgra|argb|abgr|yuva|gbrap|ya8)/i.test(fg.pix_fmt??""))throw Error("前景须与底图同尺寸且包含透明通道: "+s.id);}
     const media=probeMedia(join(dir,s.audio));
     if(!media.streams.some(x=>x.codec_type==="audio")||Math.abs(Number(media.format.duration)-s.audioDuration)>0.15)throw Error("音频元数据不匹配: "+s.id);
   }
@@ -94,7 +95,7 @@ export function writeDocuments(dir,p,t) {
   writeFileSync(join(dir,"定稿.md"),"# "+p.title+"\n\n> 由 topic-pack.json 生成；未审核时为待审稿。\n\n"+t.scenes.map(s=>"## "+s.id+"｜"+s.start.toFixed(2)+"–"+s.end.toFixed(2)+"s\n\n"+s.narration+"\n\n画面："+s.visual).join("\n\n")+"\n");
   writeFileSync(join(dir,"旁白稿.txt"),p.scenes.map(s=>s.narration).join("\n")+"\n");
   writeFileSync(join(dir,"字幕.srt"),subtitles(t));
-  writeJson(join(dir,"素材清单.json"),{style:p.asset_direction,cover:{...p.cover,expected:"assets/cover.webp",asset:imageFor(dir,"cover")},scenes:t.scenes.map(s=>({id:s.id,asset:s.asset,expected:"assets/"+s.id+".webp",prompt:s.asset_prompt,visual:s.visual,negative:p.asset_direction.negative_prompt}))});
+  writeJson(join(dir,"素材清单.json"),{style:p.asset_direction,cover:{...p.cover,expected:"assets/cover.webp",asset:imageFor(dir,"cover")},scenes:t.scenes.map(s=>({id:s.id,asset:s.asset,expected:"assets/"+s.id+".webp",foreground:{optional:true,expected:"assets/"+s.id+"-foreground.png",asset:s.foreground,prompt:"如需视差：额外提供透明背景的前景 PNG，使用同一构图坐标与背景分辨率，不添加文字；底图需先移除该主体。"},prompt:s.asset_prompt,visual:s.visual,negative:p.asset_direction.negative_prompt}))});
   writeFileSync(join(dir,"发布.md"),"# 发布资料\n\n"+p.publishing.title_options.map(x=>"- "+x).join("\n")+"\n\n"+p.publishing.description+"\n\n"+p.publishing.hashtags.map(x=>"#"+x).join(" ")+"\n\n"+p.publishing.cta+"\n");
   writeJson(join(dir,"旁白对齐.json"),{timing:t.timing,scenes:t.scenes.map(s=>({id:s.id,start:s.start,end:s.end,alignment:s.audio?voiceFor(dir,s).alignment:null}))});
 }

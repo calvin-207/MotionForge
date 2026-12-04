@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, readFileSync, writeFileSync, mkdirSync, existsSync
 import { tmpdir } from "node:os";
 import { resolve,join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { rulePlan,validatePlan,captionCues } from "../engine/director.mjs";
+import { rulePlan,validatePlan,captionCues,knowledgeGraphic } from "../engine/director.mjs";
 import { askJson,modelDirector,discoverSignals } from "../engine/model.mjs";
 import { features,distance,inspectAssets,repairCandidates } from "../engine/quality.mjs";
 import { rankTopics,calendar } from "../engine/operations.mjs";
@@ -51,4 +51,12 @@ test("CLI 导演、质检、运营排序及排期端到端文件输出",t=>{
  for(const args of [["init",id],["direct",id],["quality",id],["rank"],["calendar","3"]]){const r=cli(...args);assert.equal(r.status,0,r.stderr);}
  assert.ok(existsSync(join(dir,"导演分镜.json")));assert.equal(readJson(join(dir,"quality.json")).passed,false);assert.equal(readJson(join(root,"operations","calendar.json")).length,3);
  assert.notEqual(cli("direct",id,"--model").status,0);assert.notEqual(cli("repair",id).status,0);assert.notEqual(cli("discover").status,0);
+});
+
+test("知识动画只从原始明确文字派生，前景图层支持独立动画",t=>{
+ const root=temp(t),p=sample(),dir=join(root,p.id);p.scenes[0].on_screen_text="规划 → 工具 → 反馈";initProject(dir,p);
+ assert.deepEqual(knowledgeGraphic(p.scenes[0].on_screen_text),{type:"flow",labels:["规划","工具","反馈"]});assert.equal(knowledgeGraphic("一个问题"),null);
+ writeFileSync(join(dir,"assets",p.scenes[0].id+".png"),"background");writeFileSync(join(dir,"assets",p.scenes[0].id+"-foreground.png"),"transparent foreground fixture");
+ const tl=makeTimeline(p,dir);assert.equal(tl.scenes[0].foreground,"assets/"+p.scenes[0].id+"-foreground.png");const html=composition(tl);
+ assert.match(html,/class="foreground"/);assert.match(html,/id="node-0-0"/);assert.match(html,/id="node-0-2"/);
 });
