@@ -27,7 +27,7 @@ npm run preview
 npm run render:draft
 npm run render
 ~~~
-视频输出至仓库根目录的 `outputs/`。
+视频输出至仓库根目录的 `outputs/`。预览、视觉检查和渲染命令会自动调用 FFmpeg 生成 54 秒原创氛围音乐，音频文件位于 `projects/math-angle/assets/ambient-bed.mp3`（已加入 Git 忽略规则）。
 
 ## Windows
 安装 Node.js 22.19+。安装 FFmpeg，并将同时包含 ffmpeg.exe、ffprobe.exe 的 bin 目录加入 PATH。重新打开 PowerShell，再执行上述 npm 命令。
