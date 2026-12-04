@@ -63,6 +63,6 @@ MP4 输出到仓库根目录的 `outputs/`。
 
 ## 当前边界
 
-当前版本已完成视觉主题第一轮改造，但仍是单集示范工程。ElevenLabs、旁白对齐、WorkBuddy 自动脚本生产、分镜自动生图和批量视频项目管理尚未接入。不要将未实现的功能当作已交付能力。
+当前版本已完成视觉主题第一轮改造，但仍是单集示范工程。当前自动生成一条原创 54 秒氛围音乐作为背景声；ElevenLabs 旁白、旁白对齐、WorkBuddy 自动脚本生产、分镜自动生图和批量视频项目管理尚未接入。不要将未实现的功能当作已交付能力。
 
 详细说明见 `docs/GETTING-STARTED.md`、`docs/ARCHITECTURE.md` 和 `docs/VISUAL-DESIGN.md`。
