@@ -1,9 +1,33 @@
-# 架构说明
+# MotionForge 架构
 
-- 内容层：Markdown 文案、storyboard 数据。
-- 时间轴层：有限时长、确定性 GSAP timeline。
-- 视觉层：HTML/SVG/CSS 与可复用组件。
-- 渲染层：HyperFrames（Chromium 捕获）+ FFmpeg 编码。
-- 自动化层：GitHub Actions 执行测试、lint、MP4 草稿渲染。
+## 分层
 
-所有动画必须可由 HyperFrames 在任意时间点 seek；禁止依赖 setInterval、Date.now、非固定随机数或无限 repeat。场景时间、镜头目标、字幕和讲解文本以 storyboard 为唯一事实来源。
+1. **内容层**：教材资料、知识点、脚本和最终旁白文案。
+2. **导演层**：`storyboard.mjs` 定义场景起止、镜头焦点、角色对白、字幕、卡片模式与重点角度。
+3. **资产层**：主题背景、角色、道具、UI 素材；AI 生成图像负责美术质感。
+4. **动画层**：GSAP 将场景数据转化为确定性、可 seek 的动画时间轴；SVG 负责数学图形。
+5. **渲染层**：HyperFrames 捕获 Composition，FFmpeg 输出 MP4。
+6. **质量层**：Node 测试、HyperFrames lint、浏览器 check、关键帧抽检和完整视频复核。
+
+## Composition 合约
+
+- 根节点必须有 `data-composition-id`、`data-start`、`data-duration`、`data-width`、`data-height`。
+- Composition ID 必须与 `window.__timelines[ID]` 完全一致。
+- GSAP timeline 必须使用 `{ paused: true }`，同步注册，有限时长。
+- 不允许用 `play()`、真实时钟、未固定随机数或无限 repeat 驱动渲染。
+- 关键补间使用明确起止状态，保证随机 seek 与逐帧渲染稳定。
+- 由 HyperFrames 控制时间定位；不要在脚本里控制媒体元素播放/暂停。
+
+## 当前视频的时间线
+
+| 时间 | 场景 | 画面重点 |
+|---|---|---|
+| 0–6s | 启程 | 冒险岛全景与主题标题 |
+| 6–18s | 认识角 | 角的顶点、两条边、45° 示意 |
+| 18–34s | 测量角 | 量角器中心、零线和刻度 |
+| 34–48s | 角的分类 | 锐角、直角、钝角 |
+| 48–54s | 完成 | 全景回归与闯关完成 |
+
+## 设计取舍
+
+使用高质量静态场景资产作为空间底图，GSAP 负责镜头平移/缩放和 UI 动画，SVG 负责角度、量角器刻度等需要精确表达的数学内容。避免用程序化基础形状模拟复杂美术，也避免把数学图形交给图像生成模型猜测。
