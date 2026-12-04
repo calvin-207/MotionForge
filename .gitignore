@@ -6,3 +6,6 @@ node_modules/
 outputs/
 renders/
 .DS_Store
+
+.motionforge/
+!.env.example

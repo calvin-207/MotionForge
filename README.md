@@ -61,8 +61,20 @@ MP4 输出到仓库根目录的 `outputs/`。
 4. 通过 Lint 不等于画面好看；必须查看代表性关键帧和完整成片。
 5. AI 生成素材必须经过人工筛选，检查风格一致性、角色一致性和画面可读性。
 
+## V0.3 通用视频生产流程
+
+从 12 套选题包创建独立项目，生成资料、改稿、素材清单、字幕和 HyperFrames 工程。可使用本地 Studio 选择选题和浏览视觉草稿：
+
+```bash
+npm install
+npm test
+npm run studio
+```
+
+浏览器访问 http://127.0.0.1:4317。CLI：`npm run mf -- topics`、`npm run mf -- init 2026-ai-agent`、`npm run mf -- preview 2026-ai-agent`。完整使用说明见 [通用生产流程](docs/PRODUCTION.md)，Agent 技能见 [MotionForge Producer](skills/motionforge-producer/SKILL.md)。
+
 ## 当前边界
 
-当前版本已完成视觉主题第一轮改造，但仍是单集示范工程。当前自动生成一条原创 54 秒氛围音乐作为背景声；ElevenLabs 旁白、旁白对齐、WorkBuddy 自动脚本生产、分镜自动生图和批量视频项目管理尚未接入。不要将未实现的功能当作已交付能力。
+数学冒险岛是独立的精细动画示范工程。通用生产流程支持多项目及可选 ElevenLabs 带时间戳配音，但正式供应商调用需要用户凭据，AI 美术自动生成与 WorkBuddy 运行环境仍需接入。无素材时输出明确标记的视觉草稿，不是可直接发布的正式成片。
 
 详细说明见 `docs/GETTING-STARTED.md`、`docs/ARCHITECTURE.md` 和 `docs/VISUAL-DESIGN.md`。

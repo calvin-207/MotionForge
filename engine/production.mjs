@@ -1,0 +1,98 @@
+import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from "node:fs";
+import { resolve, join, dirname } from "node:path";
+import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
+export const readJson = p => JSON.parse(readFileSync(p,"utf8"));
+export const writeJson = (p,v) => writeFileSync(p,JSON.stringify(v,null,2)+"\n");
+export const hash = v => createHash("sha256").update(v).digest("hex");
+export const safeId = id => { if (!/^[a-z0-9][a-z0-9-]{1,79}$/.test(id ?? "")) throw Error("非法项目 ID"); return id; };
+const nonempty = s => typeof s==="string" && s.trim().length>0;
+export const escapeHtml = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+export function validatePack(p) {
+  safeId(p.id);
+  if(!nonempty(p.title)||!nonempty(p.hook)||!Array.isArray(p.scenes)||!p.scenes.length||!Array.isArray(p.sources)||!p.sources.length||!p.asset_direction||!p.cover||!p.publishing||!Array.isArray(p.fact_guardrails)||!p.fact_guardrails.length) throw Error("主题包缺少必要内容");
+  let t=0; const ids=new Set();
+  for(const s of p.scenes) {
+    safeId(s.id); if(ids.has(s.id)) throw Error("重复镜头: "+s.id); ids.add(s.id);
+    if(s.start!==t||!Number.isFinite(s.end)||s.end<=s.start) throw Error("时间轴不连续: "+s.id);
+    for(const k of ["narration","visual","on_screen_text","asset_prompt","camera","sound"]) if(!nonempty(s[k])) throw Error("缺少 "+k+": "+s.id);
+    t=s.end;
+  }
+  if(t!==p.duration_seconds) throw Error("主题包时长不一致");
+  for(const s of p.sources) {if(!nonempty(s.title)||!/^https:\/\//.test(s.url??"")) throw Error("来源缺失或格式错误");}
+  return p;
+}
+export function probeMedia(path) {
+  const r=spawnSync("ffprobe",["-v","error","-show_entries","format=duration:stream=codec_type,width,height,r_frame_rate","-of","json",path],{encoding:"utf8"});
+  if(r.status!==0) throw Error("ffprobe 无法读取 "+path+": "+(r.stderr||r.error?.message||""));
+  return JSON.parse(r.stdout);
+}
+export function imageFor(dir,id) {
+  for(const ext of ["webp","png","jpg","jpeg"]) {
+    const name="assets/"+id+"."+ext, path=join(dir,name);
+    if(existsSync(path)&&statSync(path).isFile()&&statSync(path).size>0) return name;
+  }
+  return null;
+}
+export function alignmentValid(a,text) {
+  if(!a||!Array.isArray(a.characters)||!Array.isArray(a.character_start_times_seconds)||!Array.isArray(a.character_end_times_seconds))return false;
+  const {characters:c,character_start_times_seconds:s,character_end_times_seconds:e}=a;
+  return c.length>0&&c.length===s.length&&s.length===e.length&&c.join("")===text&&s.every((v,i)=>Number.isFinite(v)&&v>=0&&Number.isFinite(e[i])&&e[i]>=v&&(i===0||v>=s[i-1]));
+}
+export function voiceFor(dir,scene) {
+  const path=join(dir,"audio",scene.id+".json"), audio=join(dir,"audio",scene.id+".mp3");
+  if(!existsSync(path)||!existsSync(audio))return null;
+  const m=readJson(path);
+  if(m.textHash!==hash(scene.narration)||m.audioHash!==hash(readFileSync(audio))||!Number.isFinite(m.duration)||m.duration<=0||!alignmentValid(m.alignment,scene.narration)||m.alignment.character_end_times_seconds.at(-1)>m.duration+0.15)return null;
+  return m;
+}
+export function makeTimeline(pack,dir) {
+  validatePack(pack);
+  const voices=pack.scenes.map(s=>voiceFor(dir,s));
+  const voiced=voices.every(Boolean);
+  let cursor=0;
+  const scenes=pack.scenes.map((s,i)=>{
+    const v=voiced?voices[i]:null;
+    const frames=Math.ceil((v?v.duration+0.45:s.end-s.start)*30);
+    const start=cursor/30; cursor+=frames;
+    return {...s,start,end:cursor/30,asset:imageFor(dir,s.id),audio:v?"audio/"+s.id+".mp3":null,audioDuration:v?.duration??null};
+  });
+  return {id:pack.id,title:pack.title,category:pack.category,width:1920,height:1080,fps:30,duration:cursor/30,timing:voiced?"elevenlabs-character-alignment":"planned-draft",scenes};
+}
+function stamp(t) { const ms=Math.round(t*1000);return [Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,"0")).join(":")+","+String(ms%1000).padStart(3,"0"); }
+export function subtitles(t) {return t.scenes.map((s,i)=>[i+1,stamp(s.start)+" --> "+stamp(s.audio?s.start+s.audioDuration:s.end),s.narration].join("\n")).join("\n\n")+"\n";}
+export function approvalFingerprint(dir,p,t) {
+  return hash(JSON.stringify({pack:p,timing:t.timing,images:t.scenes.map(s=>s.asset?hash(readFileSync(join(dir,s.asset))):null),audio:t.scenes.map(s=>s.audio?[hash(readFileSync(join(dir,s.audio))),hash(readFileSync(join(dir,"audio",s.id+".json")))]:null)}));
+}
+export function assertReady(dir,p,t,{approved=true}={}) {
+  const missing=t.scenes.filter(s=>!s.asset).map(s=>s.id);
+  if(missing.length)throw Error("缺少正式美术: "+missing.join(", "));
+  if(t.timing!=="elevenlabs-character-alignment")throw Error("缺少完整且与脚本一致的配音及字符时间戳");
+  for(const s of t.scenes) {
+    const image=probeMedia(join(dir,s.asset)).streams.find(x=>x.codec_type==="video");
+    if(!image||image.width<1280||image.height<720)throw Error("美术尺寸不足 1280×720: "+s.id);
+    const media=probeMedia(join(dir,s.audio));
+    if(!media.streams.some(x=>x.codec_type==="audio")||Math.abs(Number(media.format.duration)-s.audioDuration)>0.15)throw Error("音频元数据不匹配: "+s.id);
+  }
+  if(approved) {
+    const f=join(dir,"review.json");
+    if(!existsSync(f)||readJson(f).fingerprint!==approvalFingerprint(dir,p,t))throw Error("正式渲染需要人工审核，或审核后素材已经变化");
+  }
+}
+export function writeDocuments(dir,p,t) {
+  writeJson(join(dir,"timeline.json"),t);
+  writeFileSync(join(dir,"资料.md"),"# "+p.title+"\n\n选题依据（待发布前复核）：\n\n"+(p.trend_basis??[]).join("\n\n")+"\n\n## 来源待核验\n"+p.sources.map(s=>"- ["+s.title+"]("+s.url+")："+(s.used_for??"")).join("\n")+"\n");
+  writeFileSync(join(dir,"疑问.md"),"# 审稿检查\n\n核心问题："+(p.core_question??"")+"\n\n"+p.fact_guardrails.map(s=>"- [ ] "+s).join("\n")+"\n- [ ] 核验来源、发布时间与表述\n- [ ] 检查版权、角色一致性及实际镜头\n");
+  writeFileSync(join(dir,"定稿.md"),"# "+p.title+"\n\n> 由 topic-pack.json 生成；未审核时为待审稿。\n\n"+t.scenes.map(s=>"## "+s.id+"｜"+s.start.toFixed(2)+"–"+s.end.toFixed(2)+"s\n\n"+s.narration+"\n\n画面："+s.visual).join("\n\n")+"\n");
+  writeFileSync(join(dir,"旁白稿.txt"),p.scenes.map(s=>s.narration).join("\n")+"\n");
+  writeFileSync(join(dir,"字幕.srt"),subtitles(t));
+  writeJson(join(dir,"素材清单.json"),{style:p.asset_direction,cover:p.cover,scenes:t.scenes.map(s=>({id:s.id,asset:s.asset,expected:"assets/"+s.id+".webp",prompt:s.asset_prompt,visual:s.visual,negative:p.asset_direction.negative_prompt}))});
+  writeFileSync(join(dir,"发布.md"),"# 发布资料\n\n"+p.publishing.title_options.map(x=>"- "+x).join("\n")+"\n\n"+p.publishing.description+"\n\n"+p.publishing.hashtags.map(x=>"#"+x).join(" ")+"\n\n"+p.publishing.cta+"\n");
+  writeJson(join(dir,"旁白对齐.json"),{timing:t.timing,scenes:t.scenes.map(s=>({id:s.id,start:s.start,end:s.end,alignment:s.audio?voiceFor(dir,s).alignment:null}))});
+}
+export function initProject(dir,p) {
+  validatePack(p);
+  if(existsSync(dir))throw Error("项目目录已存在；使用 build，避免覆盖用户素材");
+  mkdirSync(join(dir,"assets"),{recursive:true});mkdirSync(join(dir,"audio"),{recursive:true});
+  writeJson(join(dir,"topic-pack.json"),p);
+}
