@@ -1,0 +1,31 @@
+{
+  "id": "adventure-island",
+  "name": "冒险岛",
+  "version": "0.1.0",
+  "description": "面向小学数学科普视频的明亮 2.5D 等距冒险世界",
+  "canvas": { "width": 1920, "height": 1080, "aspectRatio": "16:9" },
+  "palette": {
+    "oceanDeep": "#176B8E",
+    "oceanBlue": "#2C9FBB",
+    "oceanLight": "#57C4D0",
+    "foliage": "#73B96D",
+    "cream": "#FFF9E9",
+    "ink": "#23475B",
+    "gold": "#FFCA62"
+  },
+  "assets": {
+    "worldMap": "projects/math-angle/assets/world.webp"
+  },
+  "motion": {
+    "cameraEase": "power2.inOut",
+    "cameraDurationSeconds": 1.25,
+    "cardEntranceSeconds": 0.72,
+    "subtitleEntranceSeconds": 0.55
+  },
+  "rules": [
+    "场景背景使用高质量美术资产",
+    "文字必须由排版层绘制，不嵌入生成图片",
+    "数学示意图使用 SVG 或 Canvas 保证准确",
+    "同一视频内保持角色、色彩和光照风格一致"
+  ]
+}
