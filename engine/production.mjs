@@ -1,3 +1,4 @@
+import { rulePlan, validatePlan, captionCues } from "./director.mjs";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from "node:fs";
 import { resolve, join, dirname } from "node:path";
 import { createHash } from "node:crypto";
@@ -48,6 +49,9 @@ export function voiceFor(dir,scene) {
 }
 export function makeTimeline(pack,dir) {
   validatePack(pack);
+  const planFile=join(dir,"director.json");
+  const stored=existsSync(planFile)?readJson(planFile):null;
+  const plan=stored?.packHash===hash(JSON.stringify(pack))?validatePlan(pack,stored.plan):rulePlan(pack);
   const voices=pack.scenes.map(s=>voiceFor(dir,s));
   const voiced=voices.every(Boolean);
   let cursor=0;
@@ -55,12 +59,12 @@ export function makeTimeline(pack,dir) {
     const v=voiced?voices[i]:null;
     const frames=Math.ceil((v?v.duration+0.45:s.end-s.start)*30);
     const start=cursor/30; cursor+=frames;
-    return {...s,start,end:cursor/30,asset:imageFor(dir,s.id),audio:v?"audio/"+s.id+".mp3":null,audioDuration:v?.duration??null};
+    return {...s,start,end:cursor/30,asset:imageFor(dir,s.id),audio:v?"audio/"+s.id+".mp3":null,audioDuration:v?.duration??null,direction:plan.shots[i],captions:captionCues(s.narration,start,v?start+v.duration:cursor/30,v?.alignment)};
   });
-  return {id:pack.id,title:pack.title,category:pack.category,width:1920,height:1080,fps:30,duration:cursor/30,timing:voiced?"elevenlabs-character-alignment":"planned-draft",scenes};
+  return {directorMethod:plan.method,id:pack.id,title:pack.title,category:pack.category,width:1920,height:1080,fps:30,duration:cursor/30,timing:voiced?"elevenlabs-character-alignment":"planned-draft",scenes};
 }
 function stamp(t) { const ms=Math.round(t*1000);return [Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,"0")).join(":")+","+String(ms%1000).padStart(3,"0"); }
-export function subtitles(t) {return t.scenes.map((s,i)=>[i+1,stamp(s.start)+" --> "+stamp(s.audio?s.start+s.audioDuration:s.end),s.narration].join("\n")).join("\n\n")+"\n";}
+export function subtitles(t) {return t.scenes.flatMap(s=>s.captions??[{text:s.narration,start:s.start,end:s.end}]).map((s,i)=>[i+1,stamp(s.start)+" --> "+stamp(s.end),s.text].join("\n")).join("\n\n")+"\n";}
 export function approvalFingerprint(dir,p,t) {
   return hash(JSON.stringify({pack:p,timing:t.timing,composition:existsSync(join(dir,"index.html"))?hash(readFileSync(join(dir,"index.html"))):null,cover:imageFor(dir,"cover")?hash(readFileSync(join(dir,imageFor(dir,"cover")))):null,images:t.scenes.map(s=>s.asset?hash(readFileSync(join(dir,s.asset))):null),audio:t.scenes.map(s=>s.audio?[hash(readFileSync(join(dir,s.audio))),hash(readFileSync(join(dir,"audio",s.id+".json")))]:null)}));
 }
@@ -84,6 +88,7 @@ export function assertReady(dir,p,t,{approved=true}={}) {
 }
 export function writeDocuments(dir,p,t) {
   writeJson(join(dir,"timeline.json"),t);
+  writeJson(join(dir,"导演分镜.json"),{method:t.directorMethod,shots:t.scenes.map(s=>({id:s.id,start:s.start,end:s.end,...s.direction,captions:s.captions}))});
   writeFileSync(join(dir,"资料.md"),"# "+p.title+"\n\n选题依据（待发布前复核）：\n\n"+(p.trend_basis??[]).join("\n\n")+"\n\n## 来源待核验\n"+p.sources.map(s=>"- ["+s.title+"]("+s.url+")："+(s.used_for??"")).join("\n")+"\n");
   writeFileSync(join(dir,"疑问.md"),"# 审稿检查\n\n核心问题："+(p.core_question??"")+"\n\n"+p.fact_guardrails.map(s=>"- [ ] "+s).join("\n")+"\n- [ ] 核验来源、发布时间与表述\n- [ ] 检查版权、角色一致性及实际镜头\n");
   writeFileSync(join(dir,"定稿.md"),"# "+p.title+"\n\n> 由 topic-pack.json 生成；未审核时为待审稿。\n\n"+t.scenes.map(s=>"## "+s.id+"｜"+s.start.toFixed(2)+"–"+s.end.toFixed(2)+"s\n\n"+s.narration+"\n\n画面："+s.visual).join("\n\n")+"\n");
