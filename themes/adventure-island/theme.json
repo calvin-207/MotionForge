@@ -14,7 +14,7 @@
     "gold": "#FFCA62"
   },
   "assets": {
-    "worldMap": "projects/math-angle/assets/world.webp"
+    "worldMapTiles": [\n      "projects/math-angle/assets/world-1.webp",\n      "projects/math-angle/assets/world-2.webp",\n      "projects/math-angle/assets/world-3.webp",\n      "projects/math-angle/assets/world-4.webp"\n    ]
   },
   "motion": {
     "cameraEase": "power2.inOut",
