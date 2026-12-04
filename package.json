@@ -1,6 +1,6 @@
 {
   "name": "motionforge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Agent-driven procedural video production engine",
   "type": "module",
@@ -8,11 +8,12 @@
     "test": "node --test tests/*.test.mjs",
     "doctor": "cd projects/math-angle && npx hyperframes doctor",
     "lint:video": "cd projects/math-angle && npx hyperframes lint",
+    "check:visual": "cd projects/math-angle && npx hyperframes check",
     "inspect:video": "cd projects/math-angle && npx hyperframes inspect",
     "preview": "cd projects/math-angle && npx hyperframes preview",
     "render": "node scripts/ensure-output.mjs && cd projects/math-angle && npx hyperframes render --quality standard --workers 1 --output ../../outputs/math-angle.mp4",
     "render:draft": "node scripts/ensure-output.mjs && cd projects/math-angle && npx hyperframes render --quality draft --workers 1 --output ../../outputs/math-angle-draft.mp4",
-    "check": "npm test && npm run lint:video"
+    "check": "npm test && npm run lint:video && npm run check:visual"
   },
   "devDependencies": { "hyperframes": "^0.10.10" },
   "engines": { "node": ">=22.19.0" }
