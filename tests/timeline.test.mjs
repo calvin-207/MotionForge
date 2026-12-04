@@ -41,6 +41,8 @@ test("HyperFrames Composition 契约与美术资产引用存在", () => {
   assert.match(html, /data-height="1080"/);
   assert.match(html, /src="assets\/world-01\.webp"/);
   assert.match(html, /src="assets\/world-08\.webp"/);
+  assert.match(html, /id="ambient-bed" src="assets\/ambient-bed\.mp3"/);
+  assert.match(html, /data-layout-ignore/);
   assert.match(main, /window\.__timelines\[VIDEO\.id\]\s*=\s*timeline/);
   assert.doesNotMatch(main, /timeline\.play\(/);
 });
