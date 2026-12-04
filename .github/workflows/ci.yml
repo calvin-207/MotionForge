@@ -5,6 +5,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -31,12 +34,16 @@ jobs:
       - name: Render MP4 draft
         run: npm run render:draft
       - name: Verify rendered video
+        run: npm run verify:video
+      - name: Create visual contact sheet
         run: |
-          test -s outputs/math-angle-draft.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 outputs/math-angle-draft.mp4
+          ffmpeg -hide_banner -loglevel error -i outputs/math-angle-draft.mp4 -vf "fps=1/6,scale=480:-1,tile=3x3" -frames:v 1 outputs/motionforge-contact.jpg
+          test -s outputs/motionforge-contact.jpg
       - uses: actions/upload-artifact@v4
         with:
-          name: motionforge-math-angle-mp4
-          path: outputs/math-angle-draft.mp4
+          name: motionforge-math-angle-v02
+          path: |
+            outputs/math-angle-draft.mp4
+            outputs/motionforge-contact.jpg
           if-no-files-found: error
           retention-days: 14
