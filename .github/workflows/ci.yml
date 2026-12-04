@@ -10,7 +10,7 @@ permissions:
 jobs:
   test-and-render:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,14 +20,20 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Install dependencies
         run: npm install
-      - name: Unit tests
+      - name: Unit and storyboard tests
         run: npm test
       - name: HyperFrames environment
-        run: cd projects/math-angle && npx hyperframes doctor
-      - name: Lint composition
+        run: npm run doctor
+      - name: Composition lint
         run: npm run lint:video
-      - name: Render MP4
+      - name: Browser visual and motion check
+        run: npm run check:visual
+      - name: Render MP4 draft
         run: npm run render:draft
+      - name: Verify rendered video
+        run: |
+          test -s outputs/math-angle-draft.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 outputs/math-angle-draft.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: motionforge-math-angle-mp4
