@@ -131,6 +131,9 @@ for (const scene of scenes) {
   }
 
   if (scene.stage === 1) {
+    timeline.set("#angle-ray", { attr: { x2: 90, y2: 220 } }, at);
+    timeline.set("#angle-arc", { autoAlpha: 0 }, at);
+    timeline.set("#angle-value", { autoAlpha: 0, y: 8 }, at);
     const angle = 45;
     const end = polarPoint(90, 220, 340, angle);
     const arcLength = Math.PI * 100 * angle / 180;
@@ -151,6 +154,10 @@ for (const scene of scenes) {
   }
 
   if (scene.stage === 2) {
+    timeline.set("#measure-ray", { attr: { x2: 320, y2: 190 } }, at);
+    timeline.set("#measure-arc", { autoAlpha: 0 }, at);
+    timeline.set("#measure-degree", { autoAlpha: 0 }, at);
+    timeline.set(".measure-step", { autoAlpha: 0, y: 20 }, at);
     const angle = 60;
     const end = polarPoint(320, 190, 160, angle);
     const arcLength = Math.PI * 100 * angle / 180;
@@ -166,7 +173,7 @@ for (const scene of scenes) {
       autoAlpha: 1
     }, at + 1.15);
     timeline.to("#measure-arc", { strokeDashoffset: 0, duration: 0.9 }, at + 1.25);
-    timeline.set("#measure-degree", { textContent: "60°" }, at + 1.3);
+    timeline.set("#measure-degree", { textContent: "60°", autoAlpha: 1 }, at + 1.3);
     timeline.fromTo(".measure-step",
       { autoAlpha: 0, y: 20 },
       { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.14, ease: "power2.out", immediateRender: false },
@@ -175,6 +182,7 @@ for (const scene of scenes) {
   }
 
   if (scene.stage === 3) {
+    timeline.set(".class-card", { autoAlpha: 0, y: 34, scale: 0.94 }, at);
     timeline.fromTo(".class-card",
       { autoAlpha: 0, y: 34, scale: 0.94 },
       { autoAlpha: 1, y: 0, scale: 1, duration: 0.55, stagger: 0.16, ease: "back.out(1.2)", immediateRender: false },
@@ -183,6 +191,7 @@ for (const scene of scenes) {
   }
 
   if (scene.stage >= 1 && scene.stage <= 3) {
+    timeline.to("#presenter", { y: scene.presenter.y - 9, duration: 0.42, yoyo: true, repeat: 1, ease: "sine.inOut" }, at + 1.1);
     timeline.to(pinForStage[scene.stage], {
       scale: 1.2,
       duration: 0.34,
