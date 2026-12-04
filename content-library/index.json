@@ -1,0 +1,104 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-12-04",
+  "description": "基于2026年度科普热词与官方航天任务信息整理的MotionForge成套选题库。priority为内部编辑判断，不是平台热度数据。",
+  "total_topics": 12,
+  "topics": [
+    {
+      "id": "2026-ai-agent",
+      "title": "智能体：AI为什么能从回答问题变成执行任务？",
+      "category": "AI与未来科技",
+      "priority": 98,
+      "path": "topics/2026-science-hotwords/2026-ai-agent/topic-pack.json",
+      "basis": "2026年度科普热词：智能体"
+    },
+    {
+      "id": "2026-tianwen2",
+      "title": "天问二号：探测器怎样追上一颗小行星？",
+      "category": "航天与宇宙",
+      "priority": 97,
+      "path": "topics/space-special/2026-tianwen2/topic-pack.json",
+      "basis": "国家航天局2026年公开任务进展"
+    },
+    {
+      "id": "2026-ai-plus",
+      "title": "人工智能+：AI正在怎样改变日常生活？",
+      "category": "AI与未来科技",
+      "priority": 96,
+      "path": "topics/2026-science-hotwords/2026-ai-plus/topic-pack.json",
+      "basis": "2026年度科普热词：人工智能+"
+    },
+    {
+      "id": "2026-humanoid-robot",
+      "title": "人形机器人：它为什么能走路而不摔倒？",
+      "category": "机器人与工程",
+      "priority": 95,
+      "path": "topics/2026-science-hotwords/2026-humanoid-robot/topic-pack.json",
+      "basis": "2026年度科普热词：人形机器人"
+    },
+    {
+      "id": "2026-ai-ethics",
+      "title": "AI换脸越来越真，怎样保护自己？",
+      "category": "数字素养与科技伦理",
+      "priority": 94,
+      "path": "topics/2026-science-hotwords/2026-ai-ethics/topic-pack.json",
+      "basis": "2026年度科普热词：科技伦理"
+    },
+    {
+      "id": "2026-embodied-ai",
+      "title": "具身智能：为什么AI需要一个身体？",
+      "category": "机器人与工程",
+      "priority": 93,
+      "path": "topics/2026-science-hotwords/2026-embodied-ai/topic-pack.json",
+      "basis": "2026年度科普热词：具身智能"
+    },
+    {
+      "id": "2026-crewed-moon",
+      "title": "中国载人登月：登月前要准备哪些关键装备？",
+      "category": "航天与宇宙",
+      "priority": 92,
+      "path": "topics/space-special/2026-crewed-moon/topic-pack.json",
+      "basis": "2026载人月球探测工程公开进展"
+    },
+    {
+      "id": "2026-science-toys",
+      "title": "科学玩具：一张纸为什么能撑起一本书？",
+      "category": "科学实验与生活",
+      "priority": 91,
+      "path": "topics/2026-science-hotwords/2026-science-toys/topic-pack.json",
+      "basis": "2026年度科普热词：科学玩具"
+    },
+    {
+      "id": "2026-brain-computer",
+      "title": "脑机接口：大脑信号怎样变成机器指令？",
+      "category": "AI与未来科技",
+      "priority": 90,
+      "path": "topics/2026-science-hotwords/2026-brain-computer/topic-pack.json",
+      "basis": "2026年度科普热词：脑机接口"
+    },
+    {
+      "id": "2026-health-management",
+      "title": "身体会发出哪些健康信号？",
+      "category": "健康与生活科学",
+      "priority": 89,
+      "path": "topics/2026-science-hotwords/2026-health-management/topic-pack.json",
+      "basis": "2026年度科普热词：健康管理"
+    },
+    {
+      "id": "2026-token",
+      "title": "词元是什么？AI为什么不是按字数理解文字？",
+      "category": "AI与未来科技",
+      "priority": 88,
+      "path": "topics/2026-science-hotwords/2026-token/topic-pack.json",
+      "basis": "2026年度科普热词：词元"
+    },
+    {
+      "id": "2026-human-machine",
+      "title": "人机协同：AI和人类怎样组队完成任务？",
+      "category": "AI与未来科技",
+      "priority": 87,
+      "path": "topics/2026-science-hotwords/2026-human-machine/topic-pack.json",
+      "basis": "2026年度科普热词：人机协同"
+    }
+  ]
+}

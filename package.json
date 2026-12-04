@@ -20,7 +20,8 @@
     "precheck:visual": "npm run generate:ambient",
     "prerender": "npm run generate:ambient",
     "prerender:draft": "npm run generate:ambient",
-    "prelint:video": "npm run generate:ambient"
+    "prelint:video": "npm run generate:ambient",
+    "validate:topics": "node scripts/validate-topic-packs.mjs"
   },
   "devDependencies": {
     "hyperframes": "^0.10.10"
