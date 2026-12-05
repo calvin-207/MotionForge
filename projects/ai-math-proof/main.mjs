@@ -14,7 +14,7 @@ timeline.set("#presenter",{x:0,y:0,scale:.88},0);
 timeline.set("#robot-buddy",{autoAlpha:1,x:0,y:0,rotation:0},0);
 const pins={1:"#pin-one .pin-dot",2:"#pin-two .pin-dot",3:"#pin-three .pin-dot",4:"#pin-four .pin-dot"};
 for(const scene of scenes){
- const at=scene.start,p=cameraPose(scene);
+ const at=scene.start,p=pose(scene);
  timeline.set("#chapter",{textContent:scene.chapter},at);
  timeline.set("#progress-label",{textContent:scene.progress},at);
  timeline.set("#presenter-dialog",{textContent:scene.presenterText},at);

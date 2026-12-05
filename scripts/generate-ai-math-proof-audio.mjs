@@ -28,8 +28,8 @@ try{
  }
  const list=join(temp,"concat.txt");
  writeFileSync(list,segments.map(p=>"file '"+p+"'").join("\n")+"\n");
- const narration=join(audioDir,"narration.mp3");
- run("ffmpeg",["-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",list,"-t",String(VIDEO.duration),"-ar","44100","-ac","1","-c:a","libmp3lame","-b:a","128k",narration]);
+ const narration=join(audioDir,"narration.wav");
+ run("ffmpeg",["-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",list,"-ar","44100","-ac","1","-c:a","pcm_s16le",narration]);
  const ambient=join(assetsDir,"ambient-bed.mp3");
  const source="aevalsrc=0.018*sin(2*PI*130.81*t)+0.012*sin(2*PI*164.81*t)+0.010*sin(2*PI*196*t)+0.006*sin(2*PI*261.63*t):s=44100:d="+VIDEO.duration;
  run("ffmpeg",["-hide_banner","-loglevel","error","-y","-f","lavfi","-i",source,"-af","lowpass=f=1400,tremolo=f=0.10:d=0.18,afade=t=in:st=0:d=2,afade=t=out:st=56:d=4","-c:a","libmp3lame","-b:a","96k","-ar","44100",ambient]);

@@ -17,7 +17,7 @@ test("公开成绩保留模型、测试口径、来源和适用边界",()=>{
 test("HyperFrames工程使用冒险岛背景、逐步动画与旁白音轨",()=>{
  const root=resolve("projects/ai-math-proof"),html=readFileSync(resolve(root,"index.html"),"utf8"),main=readFileSync(resolve(root,"main.mjs"),"utf8");
  assert.match(html,/data-composition-id="ai-math-proof"/);assert.match(html,/data-duration="60"/);
- assert.match(html,/world-01\.webp/);assert.match(html,/audio\/narration\.mp3/);
+ assert.match(html,/world-01\.webp/);assert.match(html,/audio\/narration\.wav/);
  assert.match(html,/id="problem-visual"/);assert.match(html,/id="verify-visual"/);
  assert.match(main,/gsap\.timeline\(\{ paused: true \}\)/);assert.match(main,/window\.__timelines\[VIDEO\.id\]/);
  assert.doesNotMatch(main,/\.play\s*\(/);

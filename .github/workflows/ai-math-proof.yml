@@ -45,7 +45,7 @@ jobs:
             projects/ai-math-proof/index.html
             projects/ai-math-proof/main.mjs
             projects/ai-math-proof/storyboard.mjs
-            projects/ai-math-proof/audio/narration.mp3
+            projects/ai-math-proof/audio/narration.wav
             projects/ai-math-proof/audio/voice-preview.json
             docs/AI-MATH-PROOF.md
           if-no-files-found: error
