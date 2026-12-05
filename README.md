@@ -36,3 +36,7 @@ npm run workbuddy:package
 - WorkBuddy 项目技能与独立技能市场包。
 
 详细生产流程见 `docs/PRODUCTION.md`、`docs/INTELLIGENCE.md` 和 `docs/WORKBUDDY-INTEGRATION.md`。
+
+## V0.8 AI数学冒险岛样片
+
+新增独立HyperFrames工程 `projects/ai-math-proof`，沿用2.5D冒险岛背景和讲解角色，新增AI数学奥赛主题的四关知识卡片、推理链动画、逐步验证和60秒中文语音草稿。运行 `npm run generate:ai-math-proof-audio`、`npm run render:ai-math-proof`。正式发布前仍需正式配音、人工审稿和事实核验。详见 [AI数学样片说明](docs/AI-MATH-PROOF.md)。

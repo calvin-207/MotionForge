@@ -1,0 +1,10 @@
+import {spawnSync} from "node:child_process";
+import {statSync} from "node:fs";
+import {resolve} from "node:path";
+const path=resolve(process.argv[2]||"outputs/ai-math-proof-draft.mp4");
+const r=spawnSync("ffprobe",["-v","error","-show_entries","format=duration,size:stream=codec_type,width,height,r_frame_rate","-of","json",path],{encoding:"utf8"});
+if(r.error||r.status!==0)throw new Error("ffprobe读取失败："+(r.stderr||r.error?.message||""));
+const m=JSON.parse(r.stdout),v=m.streams.find(s=>s.codec_type==="video"),a=m.streams.find(s=>s.codec_type==="audio"),d=Number(m.format.duration);
+const checks={exists:statSync(path).size>1000000,video:!!v&&v.width===1920&&v.height===1080&&v.r_frame_rate==="30/1",audio:!!a,duration:Math.abs(d-60)<=.2};
+if(Object.values(checks).some(x=>!x))throw new Error("AI数学样片媒体验收失败："+JSON.stringify({checks,duration:d,video:v,audio:a}));
+console.log(JSON.stringify({path,duration:d,size:m.format.size,checks},null,2));

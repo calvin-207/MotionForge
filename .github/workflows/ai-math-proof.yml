@@ -1,0 +1,52 @@
+name: AI Math Proof Sample
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ai-math-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install media tools, Chinese fonts and preview speech
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk espeak-ng
+      - name: Install project dependencies
+        run: npm install
+      - name: Unit and storyboard tests
+        run: npm test
+      - name: Generate non-final Chinese voice and ambient draft
+        run: npm run generate:ai-math-proof-audio
+      - name: HyperFrames environment
+        run: npm run doctor:ai-math-proof
+      - name: Composition lint
+        run: npm run lint:ai-math-proof
+      - name: Browser visual check
+        run: npm run check:ai-math-proof
+      - name: Render 60-second MP4 draft
+        run: npm run render:ai-math-proof
+      - name: Verify media
+        run: npm run verify:ai-math-proof
+      - name: Create contact sheet
+        run: ffmpeg -hide_banner -loglevel error -i outputs/ai-math-proof-draft.mp4 -vf "fps=1/10,scale=640:-1,tile=3x2" -frames:v 1 outputs/ai-math-proof-contact.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-math-proof-adventure-island-v01
+          path: |
+            outputs/ai-math-proof-draft.mp4
+            outputs/ai-math-proof-contact.jpg
+            projects/ai-math-proof/index.html
+            projects/ai-math-proof/main.mjs
+            projects/ai-math-proof/storyboard.mjs
+            projects/ai-math-proof/audio/narration.mp3
+            projects/ai-math-proof/audio/voice-preview.json
+            docs/AI-MATH-PROOF.md
+          if-no-files-found: error
+          retention-days: 14

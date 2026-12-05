@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "updated_at": "2026-12-05",
   "description": "基于2026年度科普热词、国家航天任务与2026年12月最新官方科技动态整理的MotionForge成套选题库。priority为内部编辑判断，不是平台热度数据。",
   "total_topics": 16,
@@ -22,7 +22,7 @@
     },
     {
       "id": "2026-ai-math",
-      "title": "AI拿到数学奥赛金牌，证明题究竟怎么做出来？",
+      "title": "AI数学奥赛拿到123分，证明题怎么做？",
       "category": "AI与数学思维",
       "priority": 98,
       "path": "topics/2026-december-hotspots/2026-ai-math/topic-pack.json",
