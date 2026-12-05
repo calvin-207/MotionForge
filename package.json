@@ -1,6 +1,6 @@
 {
   "name": "motionforge",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Agent-driven procedural video production engine",
   "type": "module",
@@ -25,7 +25,13 @@
     "mf": "node --env-file-if-exists=.env scripts/motionforge.mjs",
     "studio": "node scripts/studio.mjs",
     "workbuddy:check": "node scripts/workbuddy-preflight.mjs",
-    "workbuddy:package": "node scripts/package-workbuddy-skill.mjs"
+    "workbuddy:package": "node scripts/package-workbuddy-skill.mjs",
+    "generate:ai-math-proof-audio": "node scripts/generate-ai-math-proof-audio.mjs",
+    "doctor:ai-math-proof": "cd projects/ai-math-proof && npx hyperframes doctor",
+    "lint:ai-math-proof": "cd projects/ai-math-proof && npx hyperframes lint",
+    "check:ai-math-proof": "cd projects/ai-math-proof && npx hyperframes check",
+    "render:ai-math-proof": "node scripts/ensure-output.mjs && cd projects/ai-math-proof && npx hyperframes render --quality standard --workers 1 --output ../../outputs/ai-math-proof-draft.mp4",
+    "verify:ai-math-proof": "node scripts/verify-ai-math-proof.mjs"
   },
   "devDependencies": {
     "hyperframes": "^0.10.10"
