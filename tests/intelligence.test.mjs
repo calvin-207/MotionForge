@@ -13,7 +13,7 @@ import { readJson,initProject,makeTimeline,hash,writeJson,subtitles } from "../e
 import { composition } from "../engine/composition.mjs";
 const lib=resolve("content-library"),index=readJson(join(lib,"index.json")),sample=()=>readJson(join(lib,index.topics[0].path));
 const temp=t=>{const dir=mkdtempSync(join(tmpdir(),"mf-intel-"));t.after(()=>rmSync(dir,{recursive:true,force:true}));return dir;};
-test("12 套主题具有不同构图和运镜，所有镜头及字幕连续且可重建",t=>{
+test("16 套主题具有不同构图和运镜，所有镜头及字幕连续且可重建",t=>{
  const root=temp(t);
  for(const item of index.topics){const p=readJson(join(lib,item.path)),dir=join(root,p.id);initProject(dir,p);const plan=rulePlan(p);validatePlan(p,plan);assert.equal(plan.shots[0].layout,"hero");assert.equal(plan.shots.at(-1).layout,"recap");assert.ok(new Set(plan.shots.map(s=>s.layout)).size>=3);assert.ok(new Set(plan.shots.map(s=>s.motion)).size>=2);const tl=makeTimeline(p,dir);const html=composition(tl);assert.match(html,/layout-hero/);assert.match(html,/layout-recap/);assert.match(html,/cue-0-0/);assert.match(html,/pan-left/);assert.ok(subtitles(tl).length>10);for(const s of tl.scenes){assert.equal(s.captions.map(c=>c.text).join(""),s.narration);assert.ok(s.captions.every(c=>c.start>=s.start&&c.end<=s.end&&c.end>c.start));}}
 });

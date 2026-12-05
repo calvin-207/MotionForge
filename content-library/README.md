@@ -4,7 +4,7 @@
 
 ## 当前内容
 
-- **12 个完整主题包**：10 个来自中国科普作家协会发布的 2026 年度十大科普热词，另加 2 个有国家航天局公开信息支撑的航天专题。
+- **16 个完整主题包**：10 个来自中国科普作家协会发布的 2026 年度十大科普热词、2 个国家航天专题，以及 4 个依据 2026 年 12 月最新科技动态整理的热点专题。
 - 每个主题包都包含：选题依据、目标受众、开场钩子、核心问题、学习目标、60 秒旁白分镜、镜头画面说明、运镜、屏幕文字、逐镜头 AI 美术提示词、封面提示词、发布标题、话题标签、事实边界和来源链接。
 - 每集默认 6 个镜头、每镜头 10 秒，分镜时间线为 0–60 秒，可由 Agent 转换成项目现有的 storyboard 数据结构。
 
@@ -18,6 +18,7 @@ content-library/
   topics/
     2026-science-hotwords/<topic-id>/topic-pack.json
     space-special/<topic-id>/topic-pack.json
+    2026-december-hotspots/<topic-id>/topic-pack.json
 schemas/
   topic-pack.schema.json
 scripts/
