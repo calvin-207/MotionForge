@@ -12,15 +12,15 @@ import { runWorkflow } from "../engine/workflow.mjs";
 const lib=resolve("content-library"),index=readJson(join(lib,"index.json"));
 const pack=id=>readJson(join(lib,index.topics.find(t=>t.id===id).path));
 const temp=t=>{const dir=mkdtempSync(join(tmpdir(),"mf-vector-"));t.after(()=>rmSync(dir,{recursive:true,force:true}));return dir;};
-test("三个专业动画主题的18个原创镜头均具有不同内容、独立对象及合法时间比例",()=>{
- assert.equal(supportedDesigns.length,3);
+test("六个专业动画主题的36个原创镜头均具有不同内容、独立对象及合法时间比例",()=>{
+ assert.equal(supportedDesigns.length,6);
  const seen=new Set();
  for(const id of supportedDesigns){const p=pack(id),d=designFor(p);assert.equal(d.scenes.length,6);
   for(let i=0;i<6;i++){const svg=svgScene(d,i);assert.match(svg,/<svg/);assert.doesNotMatch(svg,/<script|<foreignObject|https?:\/\/[^" ]+\.(png|jpg)/);assert.ok(!seen.has(svg));seen.add(svg);
    const tracks=[...svg.matchAll(/data-mf-motion="([^"]+)" data-mf-at="([^"]+)"/g)];assert.ok(tracks.length>=3);assert.equal(new Set(tracks.map(x=>x[1])).size,tracks.length);assert.ok(tracks.every(x=>Number(x[2])>=0&&Number(x[2])<=.85));
   }
  }
- assert.equal(seen.size,18);assert.throws(()=>designFor({...pack(supportedDesigns[0]),id:"other-topic"}));
+ assert.equal(seen.size,36);assert.throws(()=>designFor({...pack(supportedDesigns[0]),id:"other-topic"}));
 });
 test("专业动画需显式启用，脚本变化自动退回通用模式，素材审核仍需要封面",t=>{
  const root=temp(t),p=pack(supportedDesigns[0]),dir=join(root,p.id);initProject(dir,p);

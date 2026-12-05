@@ -1,14 +1,19 @@
-# V0.5 · 原创知识动画设计
+# V0.6 · 六主题原创知识动画
 
-V0.5 增加 Field Notes 视觉主题、可重复编排的矢量对象与逐镜头运动。不是 AI 生图的仿制品，也不是草稿占位符：每个镜头由本地代码绘制真实 SVG 对象，字幕沿用既有时间轴，所有图形可以无损缩放。
+V0.6 将原创 Field Notes 矢量动画从 3 个主题扩展到 6 个主题、36 个独立镜头。画面由仓库内受信任的 SVG 设计注册表生成；topic-pack 只提供旁白、标题和知识结构，不允许注入可执行 HTML 或 SVG。
 
-## 内置专业设计
+## 已内置专业设计
 
-- 2026-ai-agent：目标、任务拆解、工具调用、反馈、人工确认和总结。
-- 2026-science-toys：纸桥挑战、形变、折面、承重对比、工程结构和实验方法；画面是概念示意，不保证硬币数量或固定承重结果。
-- 2026-embodied-ai：屏幕与实物、视觉感知、避障路径、抓取、调整与反馈；机械臂是教学示意，并非真实运动学仿真。
+| 主题 | 视觉表达 |
+|---|---|
+| 2026-ai-agent | 目标拆解、工具调用、反馈循环、人工确认 |
+| 2026-science-toys | 纸桥形变、折面支撑、结构对比、实验方法 |
+| 2026-embodied-ai | 视觉感知、避障路径、机械臂抓取、反馈调整 |
+| 2026-humanoid-robot | 双足结构、姿态传感、关节控制、动态平衡、复杂地面测试 |
+| 2026-ai-ethics | 合成媒体、来源溯源、交叉核验、个人数据保护 |
+| 2026-tianwen2 | 深空轨迹、地月导航、光学定位、抵近观测、科学分析 |
 
-三套主题、18个独立镜头。内置 SVG/动画实现只接受登记的主题与六镜头原稿，不接受外部可执行 HTML。新增主题可以沿用通用图文/AI 美术模式，或由开发者扩展可信的 motion-design.mjs 注册表。并非自动为任意主题生成高质量动画。
+每个主题 6 个镜头，合计 36 个原创 SVG 场景。不同主题使用不同对象与叙事构图，不以同一张背景图重复裁切充数。
 
 ## 运行
 
@@ -16,29 +21,32 @@ V0.5 增加 Field Notes 视觉主题、可重复编排的矢量对象与逐镜�
 npm install
 npm test
 npm run mf -- designs
-npm run mf -- init 2026-ai-agent
-npm run mf -- design 2026-ai-agent
-npm run mf -- preview 2026-ai-agent
-npm run mf -- render 2026-ai-agent
-npm run mf -- verify 2026-ai-agent
+npm run mf -- init 2026-humanoid-robot
+npm run mf -- design 2026-humanoid-robot
+npm run mf -- preview 2026-humanoid-robot
+npm run mf -- render 2026-humanoid-robot
+npm run mf -- verify 2026-humanoid-robot
 ```
 
-已有工程不要重复 init；Studio 中也可选择启用专业原创动画。专业模式不覆盖已有图片，取消使用 design <id> --off。修改分镜后设计自动失效，需重新适配，避免画面与文案错误搭配。
+其他新增主题可将 ID 替换为 `2026-ai-ethics` 或 `2026-tianwen2`。已有工程无需重新 init。
 
-无需付费即可生成真实动画草稿。可选安装 eSpeak NG（Linux: sudo apt install espeak-ng）并运行 voice-preview <id>，给已验收的 draft.mp4 添加本地普通话机械语音，输出 draft-local-voice.mp4。它使用估算字幕，不会写入正式 audio/ 文件、真实时间戳或正式审核凭据。真实发布仍需授权的正式配音及封面。
+## 动画与验收
 
-```bash
-npm run mf -- voice-preview 2026-ai-agent
-npm run mf -- produce 2026-ai-agent --paid --draft
-# 完成事实核验、版权、音画人工审查后：
-npm run mf -- approve 2026-ai-agent --reviewed
-npm run mf -- render 2026-ai-agent --final
-npm run mf -- verify 2026-ai-agent --final
-npm run mf -- export 2026-ai-agent
-```
+- GSAP timeline 保持 paused、有限、可随机 seek；每个场景对象通过 `data-mf-motion` 在指定时间入场，纸桥形变使用 `data-mf-morph`。
+- 6 个主题均由 CI 并行创建工程、运行 lint/check、渲染完整 60 秒视频、校验视频规格、检测镜头内运动和镜头间画面差异。
+- 每个 CI job 产出 MP4、无声画面联系表、带本地机械语音的听感草稿及运动检查报告。
+- 像素差异只能证明画面发生变化，不能替代审美、知识准确性、版权或旁白质量审查。
 
-专业模式自动生产只付费生成封面及真实配音；不生成未使用的底图。质量报告区分原创矢量动画和封面图片；可选模型图片评分当前只覆盖封面，不能代表对整段动画的视觉评审。最终的内嵌 SVG、动画脚本、素材和实际媒体由现有审核及发布机制保护。
+## 语音与正式发布边界
 
-## 云端验收
+可安装 eSpeak NG 并执行 `npm run mf -- voice-preview <id>`，获得普通话机械语音听感草稿。该文件使用估算字幕，不写入正式音频目录、不生成字符级强制对齐，也不能作为正式配音或审核凭据。
 
-Design Showcase 使用三个独立 CI job 实际渲染完整 60 秒草稿、抽取关键帧、对画面区域检测前后像素变化并检查每个镜头后段画面差异，再合成明确标记的本地语音预览。媒体测试不能替代审美和科学事实检查；正式发布仍需人工确认。
+专业动画不需要六张付费底图；如需正式发布，仍需独立制作封面、获得正式旁白、核验事实与版权，并由实际操作者完成 `approve <id> --reviewed` 后再进行 final 渲染和交付。
+
+## 设计限制
+
+- 内置专业设计只支持注册表中的六个主题及其原始六镜头结构。
+- 修改主题旁白或镜头结构后，设计哈希失效，必须重新设计或切回通用模式。
+- AI伦理画面只用虚构人物与抽象信息，不生成真实人物深度伪造示例。
+- 天问二号画面是轨道与探测概念示意，不按比例，也不把抵近探测表达成已完成采样返回。
+- 人形机器人画面是教学示意，不代表特定产品性能或真实运动学仿真。
