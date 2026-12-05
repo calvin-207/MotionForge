@@ -1,3 +1,4 @@
+import { demoFor } from "./demonstrations.mjs";
 import { rulePlan, validatePlan, captionCues, knowledgeGraphic } from "./director.mjs";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from "node:fs";
 import { resolve, join, dirname } from "node:path";
@@ -59,7 +60,7 @@ export function makeTimeline(pack,dir) {
     const v=voiced?voices[i]:null;
     const frames=Math.ceil((v?v.duration+0.45:s.end-s.start)*30);
     const start=cursor/30; cursor+=frames;
-    return {...s,start,end:cursor/30,asset:imageFor(dir,s.id),audio:v?"audio/"+s.id+".mp3":null,audioDuration:v?.duration??null,direction:plan.shots[i],foreground:imageFor(dir,s.id+"-foreground"),graphic:knowledgeGraphic(s.on_screen_text),captions:captionCues(s.narration,start,v?start+v.duration:cursor/30,v?.alignment)};
+    return {...s,start,end:cursor/30,asset:imageFor(dir,s.id),audio:v?"audio/"+s.id+".mp3":null,audioDuration:v?.duration??null,direction:plan.shots[i],foreground:imageFor(dir,s.id+"-foreground"),demo:demoFor(pack.id,s),graphic:knowledgeGraphic(s.on_screen_text),captions:captionCues(s.narration,start,v?start+v.duration:cursor/30,v?.alignment)};
   });
   return {directorMethod:plan.method,id:pack.id,title:pack.title,category:pack.category,width:1920,height:1080,fps:30,duration:cursor/30,timing:voiced?"elevenlabs-character-alignment":"planned-draft",scenes};
 }
