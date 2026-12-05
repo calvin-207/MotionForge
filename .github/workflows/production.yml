@@ -40,6 +40,15 @@ jobs:
           npm run mf -- render 2026-ai-agent
           npm run mf -- verify 2026-ai-agent
           ffmpeg -hide_banner -loglevel error -i .motionforge/2026-ai-agent/draft.mp4 -vf "fps=1/10,scale=480:-1,tile=3x2" -frames:v 1 .motionforge/2026-ai-agent/contact.jpg
+      - name: Knowledge demonstrations render and verify
+        run: |
+          npm run mf -- lint 2026-humanoid-robot
+          npm run mf -- check 2026-humanoid-robot
+          npm run mf -- lint 2026-science-toys
+          npm run mf -- check 2026-science-toys
+          npm run mf -- render 2026-science-toys
+          npm run mf -- verify 2026-science-toys
+          ffmpeg -hide_banner -loglevel error -i .motionforge/2026-science-toys/draft.mp4 -vf "fps=1/10,scale=480:-1,tile=3x2" -frames:v 1 .motionforge/2026-science-toys/contact.jpg
       - uses: actions/upload-artifact@v4
         with:
           name: motionforge-production-draft
@@ -51,6 +60,9 @@ jobs:
             .motionforge/2026-ai-agent/quality.json
             .motionforge/2026-ai-agent/workflow.json
             .motionforge/operations/calendar.json
+            .motionforge/2026-science-toys/draft.mp4
+            .motionforge/2026-science-toys/contact.jpg
+            .motionforge/2026-science-toys/timeline.json
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
