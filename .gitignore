@@ -5,6 +5,7 @@ node_modules/
 *.mp3
 outputs/
 renders/
+dist/
 .DS_Store
 
 .motionforge/

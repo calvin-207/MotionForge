@@ -20,9 +20,19 @@ jobs:
         with:
           node-version: 22
       - name: Install FFmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg zip
       - name: Install dependencies
         run: npm install
+      - name: WorkBuddy skill and content preflight
+        run: npm run workbuddy:check
+      - name: Package WorkBuddy skill
+        run: npm run workbuddy:package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motionforge-workbuddy-skill
+          path: dist/workbuddy/motionforge-producer.zip
+          if-no-files-found: error
+          retention-days: 30
       - name: Unit and storyboard tests
         run: npm test
       - name: HyperFrames environment
