@@ -102,7 +102,20 @@ function tianwen(n){
  return track('earth',.03,circle(145,270,72,'#4d91c9',C.white,4)+txt(145,385,'地球',25))+track('mission',.25,probe(520,265,.5)+asteroid(970,265,.52))+track('stages',.58,node(210,80,'长期飞行',230,C.mint)+arrow(440,122,500,122)+node(500,80,'抵近探测',230)+arrow(730,122,790,122)+node(790,80,'分析数据',230,C.gold));
 }
 
-const designRegistry=Object.freeze({"2026-ai-agent":agent,"2026-science-toys":paper,"2026-embodied-ai":embodied,"2026-humanoid-robot":humanoid,"2026-ai-ethics":ethics,"2026-tianwen2":tianwen});
+
+function agv(x,y,k=1,color=C.teal){
+ return '<g transform="translate('+x+' '+y+') scale('+k+')">'+shadow(0,48,68,12)+rect(-60,-20,120,58,color,15,C.navy,4)+rect(-35,-53,70,34,C.gold,8,C.navy,3)+circle(-37,39,13,C.navy)+circle(37,39,13,C.navy)+circle(0,9,9,C.white,C.teal,3)+line(0,-53,0,-72,C.navy,4)+circle(0,-78,7,C.orange)+rect(-48,-9,96,19,C.white,5,C.line,2)+'</g>';
+}
+function swarm(n){
+ if(n===1)return track('floor',.03,rect(65,65,1070,405,C.paper,24,C.line,3)+[155,275,395].map(y=>line(100,y,1100,y,C.line,2,'9 12')).join(''))+track('shelves',.2,[160,430,700,970].map(x=>rect(x,95,90,300,C.navy,10)+[150,225,300].map(y=>line(x+12,y,x+78,y,C.gold,5)).join('')).join(''))+track('robots',.43,agv(300,190,.48)+agv(570,320,.48,C.blue)+agv(835,185,.48,C.orange)+agv(1050,345,.42)+agv(180,365,.4,C.blue))+track('scale',.7,chip(410,425,'一张地图，多台机器人',C.mint,380));
+ if(n===2)return track('map',.03,rect(100,65,1000,410,C.paper,22,C.line,3)+[220,340,460].map(y=>line(135,y,1065,y,C.line,3,'8 10')).join('')+[340,580,820].map(x=>line(x,95,x,445,C.line,3,'8 10')).join(''))+track('routes',.28,path('M170 390L170 155 470 155 470 270 740 270 740 120 1010 120',C.teal,7,'none')+path('M170 120L410 120 410 370 680 370 680 180 1010 180',C.blue,7,'none')+path('M230 430L520 430 520 320 900 320 900 410 1030 410',C.orange,7,'none'))+track('markers',.55,agv(170,390,.34)+agv(740,120,.34,C.blue)+agv(900,320,.34,C.orange))+track('legend',.76,chip(410,75,'共享位置与任务状态',C.gold,380));
+ if(n===3)return track('robots',.03,agv(230,330,.65)+agv(930,330,.65,C.blue),-20,0)+track('obstacle',.22,rect(500,230,190,150,C.orange,20)+txt(595,300,'障碍物',28,C.white,700)+circle(595,205,14,C.gold))+track('routes',.45,path('M285 325H420V160H780V325H875',C.teal,7,'none')+arrow(820,325,875,325)+path('M285 355H390V430H820V355H875',C.blue,6,'none')+arrow(820,355,875,355,C.blue))+track('reroute',.72,chip(430,80,'绕开拥堵，动态改道',C.mint,360));
+ if(n===4)return track('dispatch',.03,rect(390,65,420,100,C.navy,22)+icon('calc',465,115,C.gold)+txt(630,115,'任务调度中心',32,C.white,750))+track('links',.27,path('M600 165V220M270 220H930M270 220V275M600 220V275M930 220V275',C.teal,6)+arrow(270,245,270,275)+arrow(600,245,600,275)+arrow(930,245,930,275))+track('tasks',.47,node(135,275,'取货任务',270,C.mint)+node(465,275,'接力运输',270)+node(795,275,'分拣配送',270,C.gold))+track('robots',.73,agv(270,435,.32)+agv(600,435,.32,C.blue)+agv(930,435,.32,C.orange));
+ if(n===5)return track('pickup',.03,rect(90,350,1020,28,C.gold,12)+agv(300,310,.72)+rect(250,215,105,70,C.orange,8,C.navy,3)+txt(302,250,'货物',25,C.white))+track('handoff',.32,arrow(420,260,590,260,C.teal)+agv(700,310,.72,C.blue)+rect(650,215,105,70,C.orange,8,C.navy,3)+txt(702,250,'货物',25,C.white))+track('delivery',.63,rect(865,145,220,250,C.paper,20,C.line,3)+rect(900,205,150,85,C.mint,12)+txt(975,248,'分拣区',29)+check(975,335,C.teal));
+ return track('wet',.03,rect(610,170,390,240,'#dceaf0',30,C.blue,3)+path('M665 240Q800 180 945 260M665 310Q800 250 945 330',C.blue,5,'none')+txt(805,365,'湿滑区域',27,C.blue))+track('robot',.27,agv(290,300,.68,C.orange),-20,0)+track('detour',.5,path('M360 300H470V110H1050V300',C.teal,7,'none')+arrow(990,300,1050,300,C.teal)+chip(515,85,'减速绕行',C.mint,210))+track('human',.73,person(1030,395,.46)+txt(900,465,'人工巡检与安全监控',24,C.ink,650));
+}
+
+const designRegistry=Object.freeze({"2026-ai-agent":agent,"2026-science-toys":paper,"2026-embodied-ai":embodied,"2026-humanoid-robot":humanoid,"2026-ai-ethics":ethics,"2026-tianwen2":tianwen,"2026-robot-swarm":swarm});
 export const supportedDesigns=Object.freeze(Object.keys(designRegistry));
 export function designFor(pack){
  if(!supportedDesigns.includes(pack.id)||pack.scenes.length!==6||pack.scenes.some((s,i)=>s.id!=="s0"+(i+1)))throw Error("没有对应的六镜头专业动画设计");
