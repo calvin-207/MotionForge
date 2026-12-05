@@ -49,8 +49,10 @@ produce 不自动创建尚不存在的工程，先 init/import。--repair 仅在
 
 测试涵盖模型契约模拟、16个主题导演、字幕、重复图检测、工作流失败记录和排序；CI 还运行真实媒体 fixture 和通用草稿。真实付费供应商联调、WorkBuddy 安装、真实素材的导演审美与实际平台数据仍是外部验收项。发布使用 V0.3 的 approve/render/verify/export，不跳过人工审核。
 
-## WorkBuddy 项目技能安装与联调
+## WorkBuddy 运行时接入边界
 
-仓库内 `.codebuddy/skills/motionforge-producer/SKILL.md` 为 WorkBuddy Code CLI / CodeBuddy IDE 项目级技能入口。依据官方 [WorkBuddy Code CLI Skills 文档](https://www.workbuddy.cn/docs/cli/skills)，在仓库根目录打开项目，使用 `/skills` 检查是否加载。WorkBuddy 桌面版可依其版本的技能管理界面导入 `skills/motionforge-producer/` 文件夹，并将项目根目录作为本地授权工作目录。参考 [腾讯云技能说明](https://cloud.tencent.com/document/product/1831/134432)。不需要启用不受信任的 hooks。
+仓库内 `.codebuddy/skills/motionforge-producer/SKILL.md` 是 WorkBuddy Code CLI / CodeBuddy IDE 的项目级技能入口；`integrations/workbuddy/motionforge-producer/` 是供 WorkBuddy 技能市场/桌面端导入的独立技能包。两种方式不是同一个安装入口，按实际使用的客户端选择。
 
-联调验收：先让 Agent 执行不付费的 topics、rank、calendar；再指定一个主题执行 init、direct、quality、preview，确认它实际生成了文件并在用户要求的停点停止；最后在明确付费授权后验证真实美术与语音。实际客户端未在 GitHub CI 内运行，不能把命令行测试当作 WorkBuddy 运行时已联通。
+接入后先执行 `npm run workbuddy:check`，再在 WorkBuddy Code CLI 中通过 `/skills` 检查项目技能是否加载；桌面端则在技能市场导入 ZIP 并确认技能已安装。接着只运行 `topics`、`rank`、`calendar` 和一个无付费主题的 `init → produce --draft` 流程。检查它能实际读取仓库、写入工作区、打开预览并在人工审核边界停止。
+
+本地项目级 Skill 文件和 CI 测试只能证明技能包结构与指令契约正确，不能证明用户电脑上的 WorkBuddy 客户端已经加载或具有目录权限。真实运行时验收仍需在用户的 WorkBuddy 客户端完成。不要为此启用不受信任的 Hooks，也不要把密钥放进 Skill 文件。
