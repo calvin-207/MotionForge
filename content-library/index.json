@@ -1,9 +1,17 @@
 {
-  "version": "1.0.0",
-  "updated_at": "2026-12-04",
-  "description": "基于2026年度科普热词与官方航天任务信息整理的MotionForge成套选题库。priority为内部编辑判断，不是平台热度数据。",
-  "total_topics": 12,
+  "version": "1.1.0",
+  "updated_at": "2026-12-05",
+  "description": "基于2026年度科普热词、国家航天任务与2026年12月最新官方科技动态整理的MotionForge成套选题库。priority为内部编辑判断，不是平台热度数据。",
+  "total_topics": 16,
   "topics": [
+    {
+      "id": "2026-robot-swarm",
+      "title": "3600台机器人怎样在仓库里不撞车？",
+      "category": "机器人与工程",
+      "priority": 99,
+      "path": "topics/2026-december-hotspots/2026-robot-swarm/topic-pack.json",
+      "basis": "依据2026年12月2日至4日公开发布的政府文件或科技新闻，属于近期热点候选。"
+    },
     {
       "id": "2026-ai-agent",
       "title": "智能体：AI为什么能从回答问题变成执行任务？",
@@ -11,6 +19,14 @@
       "priority": 98,
       "path": "topics/2026-science-hotwords/2026-ai-agent/topic-pack.json",
       "basis": "2026年度科普热词：智能体"
+    },
+    {
+      "id": "2026-ai-math",
+      "title": "AI拿到数学奥赛金牌，证明题究竟怎么做出来？",
+      "category": "AI与数学思维",
+      "priority": 98,
+      "path": "topics/2026-december-hotspots/2026-ai-math/topic-pack.json",
+      "basis": "依据2026年12月2日至4日公开发布的政府文件或科技新闻，属于近期热点候选。"
     },
     {
       "id": "2026-tianwen2",
@@ -29,12 +45,28 @@
       "basis": "2026年度科普热词：人工智能+"
     },
     {
+      "id": "2026-agri-robot",
+      "title": "55种农业机器人，能帮农民做哪些工作？",
+      "category": "农业科技与工程",
+      "priority": 96,
+      "path": "topics/2026-december-hotspots/2026-agri-robot/topic-pack.json",
+      "basis": "依据2026年12月2日至4日公开发布的政府文件或科技新闻，属于近期热点候选。"
+    },
+    {
       "id": "2026-humanoid-robot",
       "title": "人形机器人：它为什么能走路而不摔倒？",
       "category": "机器人与工程",
       "priority": 95,
       "path": "topics/2026-science-hotwords/2026-humanoid-robot/topic-pack.json",
       "basis": "2026年度科普热词：人形机器人"
+    },
+    {
+      "id": "2026-city-agent",
+      "title": "城市也有AI智能体？它怎样帮助城市运行？",
+      "category": "AI与智慧城市",
+      "priority": 95,
+      "path": "topics/2026-december-hotspots/2026-city-agent/topic-pack.json",
+      "basis": "依据2026年12月2日至4日公开发布的政府文件或科技新闻，属于近期热点候选。"
     },
     {
       "id": "2026-ai-ethics",

@@ -21,7 +21,7 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npm run validate:topics
-      - name: Create all 12 independent projects
+      - name: Create all 16 independent projects
         run: |
           node --input-type=module -e 'import {readFileSync} from "node:fs";import {spawnSync} from "node:child_process";for(const t of JSON.parse(readFileSync("content-library/index.json")).topics){const r=spawnSync(process.execPath,["scripts/motionforge.mjs","init",t.id],{stdio:"inherit"});if(r.status!==0)process.exit(1)}'
       - name: Final media path (synthetic fixture, no paid calls)

@@ -47,7 +47,7 @@ produce 不自动创建尚不存在的工程，先 init/import。--repair 仅在
 
 ## 验收边界
 
-测试涵盖模型契约模拟、12个主题导演、字幕、重复图检测、工作流失败记录和排序；CI 还运行真实媒体 fixture 和通用草稿。真实付费供应商联调、WorkBuddy 安装、真实素材的导演审美与实际平台数据仍是外部验收项。发布使用 V0.3 的 approve/render/verify/export，不跳过人工审核。
+测试涵盖模型契约模拟、16个主题导演、字幕、重复图检测、工作流失败记录和排序；CI 还运行真实媒体 fixture 和通用草稿。真实付费供应商联调、WorkBuddy 安装、真实素材的导演审美与实际平台数据仍是外部验收项。发布使用 V0.3 的 approve/render/verify/export，不跳过人工审核。
 
 ## WorkBuddy 项目技能安装与联调
 
