@@ -1,0 +1,55 @@
+name: MotionForge Design Showcase
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  showcase:
+    strategy:
+      fail-fast: false
+      matrix:
+        topic: [2026-ai-agent, 2026-science-toys, 2026-embodied-ai]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install FFmpeg, fonts, and local preview speech
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk espeak-ng
+      - run: npm install
+      - run: npm test
+      - name: Create authored six-scene project
+        run: |
+          npm run mf -- init ${{ matrix.topic }}
+          npm run mf -- design ${{ matrix.topic }}
+          npm run mf -- quality ${{ matrix.topic }}
+          npm run mf -- lint ${{ matrix.topic }}
+          npm run mf -- check ${{ matrix.topic }}
+      - name: Render and verify actual animation
+        run: |
+          npm run mf -- render ${{ matrix.topic }}
+          npm run mf -- verify ${{ matrix.topic }}
+          node scripts/check-designed-video.mjs .motionforge/${{ matrix.topic }}
+      - name: Create local narrated preview
+        run: npm run mf -- voice-preview ${{ matrix.topic }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: showcase-${{ matrix.topic }}
+          path: |
+            .motionforge/${{ matrix.topic }}/draft.mp4
+            .motionforge/${{ matrix.topic }}/draft-local-voice.mp4
+            .motionforge/${{ matrix.topic }}/draft-local-voice.json
+            .motionforge/${{ matrix.topic }}/contact.jpg
+            .motionforge/${{ matrix.topic }}/motion-check.json
+            .motionforge/${{ matrix.topic }}/motion-design.json
+            .motionforge/${{ matrix.topic }}/index.html
+            .motionforge/${{ matrix.topic }}/timeline.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

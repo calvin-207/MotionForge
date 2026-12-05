@@ -19,3 +19,7 @@ description: 使用 MotionForge 完成知识视频的选题、资料核验、审
 ## V0.4 可执行智能工作流
 
 先阅读 docs/INTELLIGENCE.md。无付费授权时执行 `npm run mf -- direct <id>`、`npm run mf -- quality <id>` 和 `npm run mf -- produce <id> --draft`。有明确授权及配置时才执行 `npm run mf -- produce <id> --paid --model --repair --draft`，检查 workflow.json、导演分镜.json、quality.json、quality-model.json 与 repair.json。不得自动批准。运营用 rank/calendar；discover --paid 生成待审核的公开热点候选，核验后导入 signals.json；真实指标通过 metrics.json 导入。
+
+## V0.5 原创动画
+
+先运行 designs 确认是否有对应的原创设计。匹配原始分镜时可执行 design <id> 启用专业动画；不使用付费底图。需要普通话听感草稿时，在本地安装 eSpeak NG 后使用 voice-preview <id>，仅用于草稿，不能替代正式语音和真实对齐。修改分镜应重新匹配设计或切回通用模式。详见 docs/MOTION-DESIGN.md。

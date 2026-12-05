@@ -1,3 +1,4 @@
+import { createPreviewVoice } from "../engine/preview-voice.mjs";
 import { designFor, supportedDesigns } from "../engine/motion-design.mjs";
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, renameSync, rmSync, cpSync, mkdtempSync } from "node:fs";
 import { resolve, join, dirname } from "node:path";
@@ -17,7 +18,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const work=resolve(process.env.MOTIONFORGE_WORKSPACE||join(root,".motionforge"));
 const [cmd,id,...args]=process.argv.slice(2);
 const index=()=>readJson(join(root,"content-library/index.json"));
-const help=()=>console.log("MotionForge: topics | init <id> | import <topic-pack.json> | build <id> | art <id> --paid [--scene <scene-id>] [--regenerate] | voice <id> --paid | approve <id> | lint <id> | check <id> | preview <id> | render <id> [--final] | verify <id> [--final] | export <id> | direct <id> [--model --paid] | quality <id> [--model --paid] | repair <id> --paid [--limit 1] | produce <id> [--paid] [--model] [--repair] [--draft] | rank | calendar [count] | discover --paid | designs | design <id> [--off]");
+const help=()=>console.log("MotionForge: topics | init <id> | import <topic-pack.json> | build <id> | art <id> --paid [--scene <scene-id>] [--regenerate] | voice <id> --paid | approve <id> | lint <id> | check <id> | preview <id> | render <id> [--final] | verify <id> [--final] | export <id> | direct <id> [--model --paid] | quality <id> [--model --paid] | repair <id> --paid [--limit 1] | produce <id> [--paid] [--model] [--repair] [--draft] | rank | calendar [count] | discover --paid | designs | design <id> [--off] | voice-preview <id>");
 const modelOpts=()=>({apiKey:process.env.OPENAI_API_KEY,model:process.env.MOTIONFORGE_REASONING_MODEL});
 const paid=()=>{if(!args.includes("--paid")&&id!=="--paid")throw Error("需要明确添加 --paid");};
 const artOpts=()=>({apiKey:process.env.OPENAI_API_KEY,model:process.env.OPENAI_IMAGE_MODEL||"gpt-image-2",quality:process.env.OPENAI_IMAGE_QUALITY||"high",size:process.env.OPENAI_IMAGE_SIZE||"1536x1024",coverSize:process.env.OPENAI_COVER_SIZE||"1536x864"});
@@ -158,6 +159,7 @@ async function main(){
     writeJson(receipt,{fingerprint:fingerprint(),videoHash:hash(readFileSync(out)),quality:final?"standard":"draft"});console.log(out);return;
   }
   if(cmd==="verify"){console.log(JSON.stringify(verify(),null,2));return;}
+  if(cmd==="voice-preview"){if(final)throw Error("本地语音仅用于草稿");verify();const r=createPreviewVoice(dir,t,out);writeJson(join(dir,"draft-local-voice.json"),r);console.log(JSON.stringify(r,null,2));return;}
   if(cmd==="export"){
     const metadata=verify(),target=join(dir,"delivery-"+fingerprint().slice(0,12)),tmp=target+".tmp";
     if(existsSync(target)||existsSync(tmp))throw Error("交付目录已存在，请检查现有文件: "+target);
