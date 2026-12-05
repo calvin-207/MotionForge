@@ -33,3 +33,14 @@ description: 使用 MotionForge 完成知识视频的选题、资料核验、审
 ## V0.7 群体机器人动画
 
 `2026-robot-swarm` 已有 Field Notes 专业动画。可执行 `npm run mf -- init 2026-robot-swarm`、`npm run mf -- design 2026-robot-swarm`、`preview`、`render`、`verify`。镜头为多机器人共享地图、路径规划、任务调度、接力搬运和安全绕行的教学示意，不要声称复现了报道中的真实调度算法。
+
+
+## WorkBuddy 接入与“继续”任务恢复
+
+- 在 MotionForge 仓库根目录启动 WorkBuddy。先执行 `npm run workbuddy:check`，再读取 `AGENTS.md`、`docs/PRODUCTION.md`、`docs/INTELLIGENCE.md` 和本技能。
+- 用户说“继续”时，不要求用户重新描述已存在的项目。检查 Git 状态、`content-library/index.json`、工作区已有项目的 `workflow.json`、`quality.json`、`review.json`、渲染记录和实际文件，确定最近一个未完成步骤，再从那里继续；不要覆盖已有素材。
+- 选题可使用 `npm run mf -- topics`、`npm run mf -- rank`、`npm run mf -- calendar 7`。近期热点须通过公开来源核验日期、事实与相关性；平台热度和播放量只能来自用户提供的真实数据。
+- 无付费流程：`npm run mf -- init <id>`（仅工程不存在时）、`npm run mf -- produce <id> --draft`、`npm run mf -- preview <id>`。若用户只要求预览，不执行草稿或正式渲染，按用户指定停点结束。
+- 付费图片、模型和语音请求必须有本次明确授权，并由用户在本地配置凭据；绝不读取、打印、提交或传输密钥。未授权时使用规则导演和占位草稿，并清楚标记缺少的正式素材。
+- 不能把 draft 当作正式成片。只有实际操作者确认资料、版权、镜头、音画与预览后，才允许其明确执行 `approve <id> --reviewed`，随后才可 final render、verify 和 export；绝不自动发布。
+- 详细步骤、桌面技能市场安装方法和故障排查见 `docs/WORKBUDDY-INTEGRATION.md`。
