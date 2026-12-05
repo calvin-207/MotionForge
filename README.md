@@ -96,3 +96,27 @@ Field Notes 专业动画扩展到 6 个主题、36 个原创镜头：AI智能体
 ## V0.7 群体机器人专业动画
 
 为2026年12月新增热点“3600台机器人怎样在仓库里不撞车？”加入独立原创动画设计，专业动画扩展到7套、42个镜头。新增共享地图、路线规划、任务调度、接力搬运和湿滑地面安全绕行场景。详见 [专业动画设计](docs/MOTION-DESIGN.md)。
+
+
+## WorkBuddy 智能体接入
+
+MotionForge 提供两种 WorkBuddy 接入方式：
+
+- **WorkBuddy Code CLI / CodeBuddy IDE**：仓库内置项目级技能 `.codebuddy/skills/motionforge-producer/SKILL.md`，并提供 `/mf-produce` 手动生产命令。
+- **WorkBuddy 技能市场/桌面端**：可将 `integrations/workbuddy/motionforge-producer/` 打包为 ZIP 后导入，技能说明与参考资料均在包内。
+
+首次接入先执行：
+
+```bash
+npm install
+npm run workbuddy:check
+npm run mf -- topics
+```
+
+生成可导入技能包：
+
+```bash
+npm run workbuddy:package
+```
+
+输出：`dist/workbuddy/motionforge-producer.zip`。技能只负责指导 Agent 使用当前仓库和本地 CLI，不会自动配置账号、读取或传输密钥，也不会跳过付费授权、人工审核或平台发布确认。完整步骤见 [WorkBuddy 接入指南](docs/WORKBUDDY-INTEGRATION.md)。
