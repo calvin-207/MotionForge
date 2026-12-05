@@ -1,7 +1,8 @@
+import { svgScene } from "./motion-design.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { imageFor, hash, probeMedia, readJson } from "./production.mjs";
+import { imageFor, hash, probeMedia, readJson, activeDesign } from "./production.mjs";
 import { askJson } from "./model.mjs";
 export function pixels(path){
  const r=spawnSync("ffmpeg",["-hide_banner","-loglevel","error","-i",path,"-frames:v","1","-vf","scale=16:16","-f","rawvideo","-pix_fmt","rgb24","-"],{maxBuffer:65536,timeout:30000});
@@ -18,9 +19,10 @@ export function features(bytes){
 }
 export function distance(a,b){return a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/a.length;}
 export function inspectAssets(dir,p,{decode=pixels,probe=probeMedia}={}){
+ const design=activeDesign(dir,p),vectorItems=design?p.scenes.map((s,i)=>({id:s.id,type:"authored-vector",artHash:hash(svgScene(design,i)),review:"需查看实际动画关键帧"})):[];
  const issues=[],items=[],seen=[];const manifestPath=join(dir,"assets","generation.json"),manifest=existsSync(manifestPath)?readJson(manifestPath):{assets:{}};
  const issue=(id,code,severity,detail)=>issues.push({id,code,severity,detail});
- for(const id of [...p.scenes.map(s=>s.id),"cover"]){
+ for(const id of [...(design?[]:p.scenes.map(s=>s.id)),"cover"]){
   const path=imageFor(dir,id);if(!path){issue(id,"missing","error","缺少素材");continue;}
   try{
    const full=join(dir,path),v=probe(full).streams.find(s=>s.codec_type==="video"),fileHash=hash(readFileSync(full));
@@ -34,8 +36,8 @@ export function inspectAssets(dir,p,{decode=pixels,probe=probeMedia}={}){
    seen.push({id,fileHash,grid});items.push({id,path,fileHash,width:v?.width,height:v?.height,...stats});
   }catch{issue(id,"decode","error","无法读取图片或解码");}
  }
- for(const s of p.scenes){const layer=imageFor(dir,s.id+"-foreground");if(!layer)continue;try{const full=join(dir,layer),v=probe(full).streams.find(x=>x.codec_type==="video"),bg=items.find(x=>x.id===s.id);if(!v||!bg||v.width!==bg.width||v.height!==bg.height||!/(rgba|bgra|argb|abgr|yuva|gbrap|ya8)/i.test(v.pix_fmt??""))issue(s.id,"foreground-format","error","前景需与底图同尺寸且包含透明通道");decode(full);}catch{issue(s.id,"foreground-decode","error","前景无法解码");}}
- return {version:1,method:"local-pixel-heuristics",items,issues,passed:!issues.some(i=>i.severity==="error"),note:"像素检查不是审美评分、事实核验或版权审核。"};
+ for(const s of design?[]:p.scenes){const layer=imageFor(dir,s.id+"-foreground");if(!layer)continue;try{const full=join(dir,layer),v=probe(full).streams.find(x=>x.codec_type==="video"),bg=items.find(x=>x.id===s.id);if(!v||!bg||v.width!==bg.width||v.height!==bg.height||!/(rgba|bgra|argb|abgr|yuva|gbrap|ya8)/i.test(v.pix_fmt??""))issue(s.id,"foreground-format","error","前景需与底图同尺寸且包含透明通道");decode(full);}catch{issue(s.id,"foreground-decode","error","前景无法解码");}}
+ return {version:1,method:design?"authored-vector-and-cover":"local-pixel-heuristics",vectorItems,items,issues,passed:!issues.some(i=>i.severity==="error"),note:"像素检查不是审美评分、事实核验或版权审核。"};
 }
 function thumbnail(path){
  const r=spawnSync("ffmpeg",["-hide_banner","-loglevel","error","-i",path,"-frames:v","1","-vf","scale=768:768:force_original_aspect_ratio=decrease","-c:v","mjpeg","-f","image2pipe","-"],{maxBuffer:2000000,timeout:30000});

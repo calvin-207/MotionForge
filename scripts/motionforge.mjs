@@ -1,8 +1,10 @@
+import { createPreviewVoice } from "../engine/preview-voice.mjs";
+import { designFor, supportedDesigns } from "../engine/motion-design.mjs";
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, renameSync, rmSync, cpSync, mkdtempSync } from "node:fs";
 import { resolve, join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { readJson, writeJson, validatePack, safeId, initProject, makeTimeline, writeDocuments, assertReady, approvalFingerprint, probeMedia, imageFor, hash, combineNarration } from "../engine/production.mjs";
+import { readJson, writeJson, validatePack, safeId, initProject, makeTimeline, writeDocuments, assertReady, approvalFingerprint, probeMedia, imageFor, hash, combineNarration, activeDesign } from "../engine/production.mjs";
 import { composition, reviewPage } from "../engine/composition.mjs";
 import { synthesize } from "../engine/elevenlabs.mjs";
 import { generateArt } from "../engine/art.mjs";
@@ -16,7 +18,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const work=resolve(process.env.MOTIONFORGE_WORKSPACE||join(root,".motionforge"));
 const [cmd,id,...args]=process.argv.slice(2);
 const index=()=>readJson(join(root,"content-library/index.json"));
-const help=()=>console.log("MotionForge: topics | init <id> | import <topic-pack.json> | build <id> | art <id> --paid [--scene <scene-id>] [--regenerate] | voice <id> --paid | approve <id> | lint <id> | check <id> | preview <id> | render <id> [--final] | verify <id> [--final] | export <id> | direct <id> [--model --paid] | quality <id> [--model --paid] | repair <id> --paid [--limit 1] | produce <id> [--paid] [--model] [--repair] [--draft] | rank | calendar [count] | discover --paid");
+const help=()=>console.log("MotionForge: topics | init <id> | import <topic-pack.json> | build <id> | art <id> --paid [--scene <scene-id>] [--regenerate] | voice <id> --paid | approve <id> | lint <id> | check <id> | preview <id> | render <id> [--final] | verify <id> [--final] | export <id> | direct <id> [--model --paid] | quality <id> [--model --paid] | repair <id> --paid [--limit 1] | produce <id> [--paid] [--model] [--repair] [--draft] | rank | calendar [count] | discover --paid | designs | design <id> [--off] | voice-preview <id>");
 const modelOpts=()=>({apiKey:process.env.OPENAI_API_KEY,model:process.env.MOTIONFORGE_REASONING_MODEL});
 const paid=()=>{if(!args.includes("--paid")&&id!=="--paid")throw Error("需要明确添加 --paid");};
 const artOpts=()=>({apiKey:process.env.OPENAI_API_KEY,model:process.env.OPENAI_IMAGE_MODEL||"gpt-image-2",quality:process.env.OPENAI_IMAGE_QUALITY||"high",size:process.env.OPENAI_IMAGE_SIZE||"1536x1024",coverSize:process.env.OPENAI_COVER_SIZE||"1536x864"});
@@ -38,6 +40,7 @@ function hf(dir,args) {
 }
 async function main(){
   if(!cmd||cmd==="help"){help();return;}
+  if(cmd==="designs"){console.log(supportedDesigns.join("\n"));return;}
   if(cmd==="topics"){for(const t of index().topics)console.log(t.id+"\t"+t.title+"\t"+t.priority);return;}
   if(["rank","calendar","discover"].includes(cmd)){
     const ops=join(work,"operations");mkdirSync(ops,{recursive:true});
@@ -58,6 +61,16 @@ async function main(){
   }
   const p=validatePack(readJson(join(dir,"topic-pack.json")));
   if(p.id!==id)throw Error("项目 ID 与目录不一致");
+  if(cmd==="design"||cmd==="design-off"){
+    const file=join(dir,"motion-design.json");
+    if(cmd==="design-off"||args.includes("--off")){rmSync(file,{force:true});build(dir,p);return;}
+    const item=index().topics.find(t=>t.id===id);
+    if(!item)throw Error("没有对应的内置原创动画");
+    const canonical=readJson(join(root,"content-library",item.path));
+    if(JSON.stringify(canonical.scenes)!==JSON.stringify(p.scenes))throw Error("分镜已修改，专业设计需重新匹配，避免内容与画面不一致");
+    atomicJson(file,{packHash:hash(JSON.stringify(p)),design:designFor(p)});
+    build(dir,p);return;
+  }
   if(cmd==="direct"){
     const path=join(dir,"director.json"),packHash=hash(JSON.stringify(p));let plan=direction(dir,p);
     if(args.includes("--model")){paid();if(plan.method!=="model"||args.includes("--refresh"))plan=await modelDirector(p,modelOpts());}
@@ -108,7 +121,7 @@ async function main(){
     const useModel=args.includes("--model"),usePaid=args.includes("--paid"),repair=args.includes("--repair");
     if((useModel||repair)&&!usePaid)throw Error("模型和返工需要 --paid");
     if(repair&&!useModel)throw Error("--repair 需要 --model");
-    const state=await runWorkflow(dir,{id,paid:usePaid,model:useModel,repair,renderDraft:args.includes("--draft"),inspect:()=>readJson(join(dir,"quality.json")),execute:async childArgs=>{
+    const state=await runWorkflow(dir,{id,vector:!!activeDesign(dir,p),paid:usePaid,model:useModel,repair,renderDraft:args.includes("--draft"),inspect:()=>readJson(join(dir,"quality.json")),execute:async childArgs=>{
       const r=spawnSync(process.execPath,[fileURLToPath(import.meta.url),...childArgs],{cwd:root,stdio:"inherit",env:{...process.env,MOTIONFORGE_WORKSPACE:work}});
       if(r.status!==0)throw Error("生产阶段失败: "+childArgs[0]);
     }});console.log(JSON.stringify(state,null,2));return;
@@ -116,6 +129,7 @@ async function main(){
   if(cmd==="art"){
     if(!args.includes("--paid"))throw Error("此命令可能产生图片费用，请明确添加 --paid");
     const i=args.indexOf("--scene");if(i>=0&&!args[i+1])throw Error("--scene 需要镜头 ID");
+    if(activeDesign(dir,p)&&(i<0||args[i+1]!=="cover"))throw Error("专业动画模式只需封面；请使用 --scene cover 或 design --off");
     const result=await generateArt(dir,p,{apiKey:process.env.OPENAI_API_KEY,model:process.env.OPENAI_IMAGE_MODEL||"gpt-image-2",quality:process.env.OPENAI_IMAGE_QUALITY||"high",size:process.env.OPENAI_IMAGE_SIZE||"1536x1024",coverSize:process.env.OPENAI_COVER_SIZE||"1536x864",direction:direction(dir,p),regenerate:args.includes("--regenerate"),only:i>=0?args[i+1]:null});
     console.log(JSON.stringify(result,null,2));build(dir,p);return;
   }
@@ -145,6 +159,7 @@ async function main(){
     writeJson(receipt,{fingerprint:fingerprint(),videoHash:hash(readFileSync(out)),quality:final?"standard":"draft"});console.log(out);return;
   }
   if(cmd==="verify"){console.log(JSON.stringify(verify(),null,2));return;}
+  if(cmd==="voice-preview"){if(final)throw Error("本地语音仅用于草稿");verify();const r=createPreviewVoice(dir,t,out);writeJson(join(dir,"draft-local-voice.json"),r);console.log(JSON.stringify(r,null,2));return;}
   if(cmd==="export"){
     const metadata=verify(),target=join(dir,"delivery-"+fingerprint().slice(0,12)),tmp=target+".tmp";
     if(existsSync(target)||existsSync(tmp))throw Error("交付目录已存在，请检查现有文件: "+target);
@@ -153,7 +168,8 @@ async function main(){
     try{
       const cover=imageFor(dir,"cover");
       const outputFiles=["final.mp4","final.mp4.json","topic-pack.json","资料.md","疑问.md","改稿.html","定稿.md","旁白稿.txt","旁白.mp3","旁白合成.json","字幕.srt","旁白对齐.json","发布.md","timeline.json","素材清单.json","review.json","index.html","导演分镜.json",cover];
-      for(const s of t.scenes){outputFiles.push(s.asset,s.audio,"audio/"+s.id+".json");if(s.foreground)outputFiles.push(s.foreground);}
+      if(t.motionDesign)outputFiles.push("motion-design.json");
+      for(const s of t.scenes){outputFiles.push(s.audio,"audio/"+s.id+".json");if(s.asset)outputFiles.push(s.asset);if(s.foreground)outputFiles.push(s.foreground);}
       for(const f of new Set(outputFiles)){const dst=join(tmp,f);mkdirSync(dirname(dst),{recursive:true});copyFileSync(join(dir,f),dst);}
       copyFileSync(join(dir,cover),join(tmp,"cover."+cover.split(".").at(-1)));
       writeJson(join(tmp,"验收.json"),metadata);renameSync(tmp,target);

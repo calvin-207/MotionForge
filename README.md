@@ -82,3 +82,7 @@ npm run studio
 ## V0.4 Intelligence
 
 新增可解释导演与可选模型导演、差异化构图和运镜、字符时间轴字幕、视觉质检和受限返工、生产工作流、公开热点候选检索及运营排期。使用 `npm run mf -- produce <id> --draft` 或本地 Studio。详见 [智能生产层](docs/INTELLIGENCE.md)。真实付费接口与实际 WorkBuddy 环境需独立联调。
+
+## V0.5 Motion Design
+
+新增三套原创矢量动画主题（18镜头），可不依赖付费图片生成实际知识动画。运行 `npm run mf -- designs`，初始化后 `npm run mf -- design <id>` 启用；支持 Studio 切换、实际渲染与本地机械语音草稿。详见 [专业动画设计](docs/MOTION-DESIGN.md)。

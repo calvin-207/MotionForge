@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync, openSync, closeSync, unlinkSyn
 import { join } from "node:path";
 import { hash, readJson } from "./production.mjs";
 export function atomicJson(path,data){const tmp=path+".tmp";writeFileSync(tmp,JSON.stringify(data,null,2)+"\n");renameSync(tmp,path);}
-export async function runWorkflow(dir,{id,paid=false,renderDraft=false,execute,inspect,model=false,repair=false}){
+export async function runWorkflow(dir,{id,paid=false,renderDraft=false,execute,inspect,model=false,repair=false,vector=false}){
  const lock=join(dir,"workflow.lock"),journal=join(dir,"workflow.json");
  let fd;try{fd=openSync(lock,"wx");}catch{throw Error("已有生产任务或遗留锁；确认进程停止后清理 workflow.lock");}
  try{
@@ -11,7 +11,7 @@ export async function runWorkflow(dir,{id,paid=false,renderDraft=false,execute,i
   const run=async(step,args)=>{record(step,"running");await execute(args);record(step,"done");};
   try{
    await run("director",["direct",id,...(model?["--model","--paid"]:[])]);
-   if(paid){await run("art",["art",id,"--paid"]);await run("voice",["voice",id,"--paid"]);}
+   if(paid){await run("art",["art",id,"--paid",...(vector?["--scene","cover"]:[])]);await run("voice",["voice",id,"--paid"]);}
    await run("build",["build",id]);await run("quality",["quality",id,...(model?["--model","--paid"]:[])]);
    if(repair){await run("repair",["repair",id,"--paid","--limit","1"]);await run("quality",["quality",id,"--model","--paid"]);}
    const q=inspect();
