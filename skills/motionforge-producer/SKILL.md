@@ -28,3 +28,8 @@ description: 使用 MotionForge 完成知识视频的选题、资料核验、审
 ## V0.6 六主题专业动画
 
 运行 `npm run mf -- designs` 查看六套已支持的原创动画。除 AI 智能体、科学玩具、具身智能外，还支持人形机器人、AI合成内容核验与隐私、天问二号。使用原始六镜头稿件执行 `design <id>`，再 preview、render、verify。分镜修改后不要复用旧设计；必须重新设计或关闭专业模式。像素运动检查不代表审美与事实核验已通过。
+
+
+## V0.7 群体机器人动画
+
+`2026-robot-swarm` 已有 Field Notes 专业动画。可执行 `npm run mf -- init 2026-robot-swarm`、`npm run mf -- design 2026-robot-swarm`、`preview`、`render`、`verify`。镜头为多机器人共享地图、路径规划、任务调度、接力搬运和安全绕行的教学示意，不要声称复现了报道中的真实调度算法。
