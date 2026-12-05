@@ -23,8 +23,6 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Install dependencies
         run: npm install
-      - name: WorkBuddy skill and content preflight
-        run: npm run workbuddy:check
       - name: Unit and storyboard tests
         run: npm test
       - name: HyperFrames environment

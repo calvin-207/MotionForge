@@ -23,9 +23,7 @@
     "prelint:video": "npm run generate:ambient",
     "validate:topics": "node scripts/validate-topic-packs.mjs",
     "mf": "node --env-file-if-exists=.env scripts/motionforge.mjs",
-    "studio": "node scripts/studio.mjs",
-    "workbuddy:check": "node scripts/workbuddy-preflight.mjs",
-    "workbuddy:package": "node scripts/package-workbuddy-skill.mjs"
+    "studio": "node scripts/studio.mjs"
   },
   "devDependencies": {
     "hyperframes": "^0.10.10"

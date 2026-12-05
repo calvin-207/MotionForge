@@ -9,4 +9,3 @@ renders/
 
 .motionforge/
 !.env.example
-dist/

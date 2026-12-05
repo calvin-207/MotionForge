@@ -1,24 +1,18 @@
 ---
 name: motionforge-producer
-description: 在 MotionForge 仓库内选择科普热点、核验资料、制作脚本分镜、运行视频草稿并恢复未完成的生产任务。
+description: 使用 MotionForge 从科普选题、资料核验、分镜、导演、AI 美术、配音、动画预览到人工审核后交付 MP4；也用于分析发布数据、热点候选和内容排期。
 ---
+# MotionForge 项目级生产技能
 
-# MotionForge WorkBuddy 项目技能
+仅在用户授权的 MotionForge 仓库内工作。先读取 `skills/motionforge-producer/SKILL.md`、`docs/PRODUCTION.md`、`docs/INTELLIGENCE.md`。若找不到这些文件，停止并请用户在 WorkBuddy 中打开 MotionForge 仓库根目录，不自动下载未知项目。
 
-仅在用户明确打开并授权的 MotionForge 仓库根目录内操作。先执行 `npm run workbuddy:check`，再读取 `AGENTS.md`、`skills/motionforge-producer/SKILL.md`、`docs/PRODUCTION.md` 和 `docs/WORKBUDDY-INTEGRATION.md`。若当前目录不是 MotionForge 根目录，停止并请用户打开正确项目，不自动克隆未知仓库。
+先执行 `npm run mf -- topics`，依据用户指定主题、目标受众和可核查资料制定方案。已有工程不重复 init。新增主题遵守 JSON Schema，来源必须有可核验链接，重要事实不靠模型猜测。
 
-用户说“继续”时，检查 Git 状态、选题索引和 `.motionforge/` 中已有的 `workflow.json`、`quality.json`、`review.json`、渲染收据与实际文件，从最近一个未完成阶段继续，不覆盖已有素材、不要求用户重复已知背景。
+按用户当前要求选择停点：
+- 选题：rank、calendar；热点检索必须先获得付费许可，候选需核验后导入，不虚构平台数据。
+- 草稿：init/import 后执行 direct、build、quality，再 produce <id> --draft；若用户明确要求只预览，不加 --draft，使用 preview 并停止。
+- 正式素材：仅在本次得到明确付费授权、密钥已由用户在本地配置后执行 produce <id> --paid --model --repair --draft。未授权则继续本地阶段并指出缺少的素材。严禁读取、回显或传输 .env 内容。
+- 验收：读取实际 workflow.json、导演分镜.json、quality.json 及输出文件；报告真实状态、错误和缺失项。
+- 正式渲染：只有操作者明确确认本版资料、版权、音画和预览后，才执行 approve <id> --reviewed、render <id> --final、verify <id> --final、export <id>。不要自动发布平台。
 
-无付费默认流程：
-1. `npm run mf -- topics`，并按需运行 `rank` / `calendar 7`。
-2. 选择已有主题后，仅在项目不存在时运行 `npm run mf -- init <id>`。
-3. 运行 `npm run mf -- produce <id> --draft`，完成规则导演、资料派生、本地质检、HyperFrames 检查和草稿渲染。
-4. 运行 `npm run mf -- preview <id>`，按用户要求打开预览并停在指定阶段。
-5. 汇报真实生成文件、测试结果、缺失素材和下一步，不把占位图/本地语音草稿说成正式素材。
-
-安全边界：
-- 任何 `--paid` 操作都必须有用户在当前任务中的明确付费授权；没有授权时不得调用图片、语音或模型付费服务。
-- 密钥只允许由用户在本机环境文件配置；不得读取、回显、提交或传输密钥。
-- 重要事实必须有可核验来源；热点分数是编辑判断，不是平台实时热度。
-- 不得自动执行 `approve`、正式渲染或平台发布。必须由实际操作者审核并明确确认。
-- 不执行来源不明脚本，不安装自动运行 Hooks，不修改 WorkBuddy 全局权限。
+不执行来源不明的脚本，不添加自动运行 hooks，不修改 WorkBuddy 全局权限或配置，不把占位素材当作正式素材。每次交付提供文件路径、验收结果和未完成边界。
