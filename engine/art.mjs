@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { hash, imageFor, probeMedia, writeJson, readJson, validatePack } from "./production.mjs";
 
 const mime=path=>path.endsWith(".webp")?"image/webp":path.endsWith(".png")?"image/png":"image/jpeg";
-export async function generateArt(dir,p,{apiKey,model="gpt-image-2",quality="high",size="1536x1024",coverSize="1536x864",regenerate=false,only=null,fetcher=fetch,probe=probeMedia}={}) {
+export async function generateArt(dir,p,{apiKey,model="gpt-image-2",quality="high",size="1536x1024",coverSize="1536x864",regenerate=false,only=null,direction=null,revision=null,fetcher=fetch,probe=probeMedia}={}) {
   validatePack(p);
   if(!apiKey)throw Error("请配置 OPENAI_API_KEY");
   if(!["low","medium","high","auto"].includes(quality))throw Error("无效图片质量配置");
@@ -17,7 +17,7 @@ export async function generateArt(dir,p,{apiKey,model="gpt-image-2",quality="hig
     if(only&&job.id!==only)continue;
     const existing=imageFor(dir,job.id),anchor=job.id===p.scenes[0].id?null:imageFor(dir,p.scenes[0].id);
     const ref=anchor?readFileSync(join(dir,anchor)):null;
-    const prompt=[style.style,style.continuity,job.prompt,ref?"参考图仅用作美术风格、角色特征与材质连续性；请根据当前镜头重新设计构图和动作，不要照搬原画。":"建立明确且可复用的视觉风格。","负面要求："+style.negative_prompt,"构图主体明确，留足裁切空间，不绘制文字、公式或标签；由程序叠加。"].join("\n");
+    const prompt=[style.style,style.continuity,job.prompt,direction?.shots?.find(x=>x.id===job.id)?.artDirection??"",revision??"",ref?"参考图仅用作美术风格、角色特征与材质连续性；请根据当前镜头重新设计构图和动作，不要照搬原画。":"建立明确且可复用的视觉风格。","负面要求："+style.negative_prompt,"构图主体明确，留足裁切空间，不绘制文字、公式或标签；由程序叠加。"].join("\n");
     const params={model,quality,size:job.id==="cover"?coverSize:size,output_format:"webp",output_compression:90,n:1,prompt};
     const configHash=hash(JSON.stringify({params,reference:ref?hash(ref):null}));
     const previous=manifest.assets[job.id];

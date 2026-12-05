@@ -78,3 +78,7 @@ npm run studio
 数学冒险岛是独立的精细动画示范工程。通用生产流程支持多项目及可选 ElevenLabs 带时间戳配音，但正式供应商调用需要用户凭据，OpenAI Image API 可选美术适配已提供，真实供应商调用需要用户授权与凭据；WorkBuddy 运行环境仍需接入。无素材时输出明确标记的视觉草稿，不是可直接发布的正式成片。
 
 详细说明见 `docs/GETTING-STARTED.md`、`docs/ARCHITECTURE.md` 和 `docs/VISUAL-DESIGN.md`。
+
+## V0.4 Intelligence
+
+新增可解释导演与可选模型导演、差异化构图和运镜、字符时间轴字幕、视觉质检和受限返工、生产工作流、公开热点候选检索及运营排期。使用 `npm run mf -- produce <id> --draft` 或本地 Studio。详见 [智能生产层](docs/INTELLIGENCE.md)。真实付费接口与实际 WorkBuddy 环境需独立联调。
