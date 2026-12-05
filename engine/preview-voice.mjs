@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { probeMedia } from "./production.mjs";
 const run=(exe,args)=>{const r=spawnSync(exe,args,{encoding:"utf8",timeout:180000,maxBuffer:2000000});if(r.status!==0)throw Error(exe+" 执行失败: "+(r.error?.message||r.stderr||"").slice(0,600));return r.stdout;};
-export function createPreviewVoice(dir,t,input,{voice="cmn",speed=145}={}){
+export function createPreviewVoice(dir,t,input,{voice="cmn",speed=175}={}){
  if(t.timing!=="planned-draft")throw Error("已有正式配音，无需生成本地预览语音");
  if(!/^[a-zA-Z0-9_-]+$/.test(voice)||!Number.isInteger(speed)||speed<90||speed>220)throw Error("语音参数无效");
  const tmp=mkdtempSync(join(dir,".preview-voice-"));
