@@ -86,3 +86,8 @@ npm run studio
 ## V0.5 Motion Design
 
 新增三套原创矢量动画主题（18镜头），可不依赖付费图片生成实际知识动画。运行 `npm run mf -- designs`，初始化后 `npm run mf -- design <id>` 启用；支持 Studio 切换、实际渲染与本地机械语音草稿。详见 [专业动画设计](docs/MOTION-DESIGN.md)。
+
+
+## V0.6 六主题原创动画
+
+Field Notes 专业动画扩展到 6 个主题、36 个原创镜头：AI智能体、科学玩具、具身智能、人形机器人、AI内容核验与隐私、天问二号。每个主题都有独立的 SVG 场景对象和时间轴动画，CI 并行渲染并检查实际视频。详见 [V0.6 专业动画设计](docs/MOTION-DESIGN.md)。
